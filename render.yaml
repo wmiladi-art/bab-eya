@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: bab-alab
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: KID_CODE
+        sync: false
+      - key: PARENT_CODE
+        sync: false
+      - key: CHILD_AR
+        sync: false
+      - key: CHILD_FR
+        sync: false
+      - key: SECRET
+        generateValue: true
