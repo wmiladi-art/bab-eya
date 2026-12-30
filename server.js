@@ -37,6 +37,8 @@ http.createServer(async(req,res)=>{try{
  if(path==='/healthz')return json(res,200,{ok:true});
  if(path==='/'&&M==='GET')return html(res,kid?app:login);
  if(path==='/course'&&M==='GET'){if(kid)return html(res,course);res.writeHead(302,{...HEAD,Location:'/'});return res.end()}
+ /* mode test des jeux : code parent, aucun jeton, rien d'enregistré */
+ if(path==='/essai'&&M==='GET')return html(res,parent?String(course).replace('<script>','<script>window.ESSAI=true;</script><script>'):login);
  if(path==='/api/login'&&M==='POST'){if(blocked())return json(res,429,{error:'attendre'});const {code}=await body(req),c=norm(code);
   if(same(c,norm(PARENT_CODE)))return json(res,200,{role:'parent'},{'Set-Cookie':[cookie('kid',180*86400),cookie('parent',1800)]});
   if(same(c,norm(KID_CODE)))return json(res,200,{role:'kid'},{'Set-Cookie':cookie('kid',180*86400)});

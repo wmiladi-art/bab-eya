@@ -8,7 +8,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:b
 button,input{font:inherit;color:inherit}button{border:0;border-radius:18px;min-height:52px;padding:8px 22px;cursor:pointer;touch-action:manipulation;background:#fff}
 :focus-visible{outline:4px solid #d2226b;outline-offset:3px}
 #hud{position:fixed;top:calc(12px + env(safe-area-inset-top));left:14px;right:14px;display:flex;gap:10px;align-items:center;pointer-events:none}#hud>*{background:#ffffffe0;border-radius:16px;min-height:48px;padding:6px 16px;display:flex;align-items:center;gap:8px;font-weight:800}#hud button{pointer-events:auto}
-#sp{flex:1;background:none!important;padding:0!important}
+@media(max-width:560px){#hud{flex-wrap:wrap;gap:7px}#hud>*{padding:6px 12px}}#sp{flex:1;background:none!important;padding:0!important}
 .sheet{position:fixed;inset:0;display:grid;place-items:center;padding:16px;overflow:auto}.box{background:#fff;border-radius:30px;padding:24px;width:min(440px,100%);text-align:center;display:grid;gap:14px;box-shadow:0 8px 0 #0d2b4a22}
 h1{margin:0;font-size:34px;line-height:1.2;font-weight:800}p{margin:0}.go{background:#1565b8;color:#fff;font-weight:800;font-size:25px;box-shadow:0 5px 0 #0c4688}.go:disabled{opacity:.5}
 #nm{width:100%;min-height:54px;border:3px solid #9cc6de;border-radius:16px;text-align:center;font-weight:700;font-size:24px;-webkit-user-select:text;user-select:text}
@@ -17,7 +17,7 @@ h1{margin:0;font-size:34px;line-height:1.2;font-weight:800}p{margin:0}.go{backgr
 .pts{font-size:56px;font-weight:800;line-height:1.1}
 </style></head><body>
 <canvas id="c" aria-label="سباق قوس قزح"></canvas>
-<div id="hud" hidden><button id="pz" aria-label="توقّف">❚❚</button><button id="mu" aria-label="الصوت">♪</button><span id="sp"></span><span id="ml">×1</span><span id="pt">0</span><span id="tm" dir="ltr">5:00</span></div>
+<div id="hud" hidden><button id="pz" aria-label="توقّف">❚❚</button><button id="mu" aria-label="الصوت">♪</button><button id="tf" lang="fr" hidden>Voler</button><button id="te" lang="fr" hidden>Fin</button><span id="sp"></span><span id="ml">×1</span><span id="pt">0</span><span id="tm" dir="ltr">5:00</span></div>
 <div class="sheet" id="intro"><div class="box"><h1>سباق قوس قزح</h1><canvas id="fx" width="440" height="300"></canvas><label for="nm">ما اسم رفيقك؟</label><input id="nm" maxlength="12" autocomplete="off"><div id="sc" role="group" aria-label="لون الوشاح"></div><p>المسي الشاشة للقفز، ومرّتين لقفزة أعلى. اجمعي الألوان السبعة لتطيري!</p><button class="go" id="play" disabled>ألعب</button><p id="im" role="alert"></p><a href="/#games">رجوع</a></div></div>
 <div class="sheet" id="pause" hidden><div class="box"><h1>استراحة</h1><p>الوقت متوقّف.</p><button class="go" id="res">أواصل</button><a href="/#games">أخرج وأكمل لاحقًا</a></div></div>
 <div class="sheet" id="over" hidden><div class="box"><h1 id="ot"></h1><div class="pts" id="os"></div><p id="ob"></p><a class="go" style="border-radius:18px;padding:10px;text-decoration:none" href="/">إلى الباب</a></div></div>
@@ -86,12 +86,12 @@ function draw(){const vh=VH(),oy=OY();g.setTransform(K,0,0,K,0,0);const q=(G.t/6
 /* ---------- partie : le temps ne passe que pendant le jeu ---------- */
 const SC=['#d2226b','#1565b8','#ffb300','#1d9a5b','#ef5b2a','#7a3fc0'];let scarf=SC[0],pet={name:'',scarf:0,best:0},play=null,sent=0;
 const post=(u,b,keep)=>fetch(u,{method:'POST',body:JSON.stringify(b||{}),keepalive:!!keep});
-const report=(keep)=>{if(!play)return Promise.resolve();sent=G.left;return post('/api/play/'+play.id,{left:Math.max(0,Math.ceil(G.left)),score:G.pts},keep).catch(()=>{})};
+const TEST=!!window.ESSAI;const report=(keep)=>{if(!play||TEST)return Promise.resolve();sent=G.left;return post('/api/play/'+play.id,{left:Math.max(0,Math.ceil(G.left)),score:G.pts},keep).catch(()=>{})};
 const mm=s=>{s=Math.max(0,Math.ceil(s));return (s/60|0)+':'+String(s%60).padStart(2,'0')};let h1,h2,h3;
 function hud(){if(h1!==(h1=mm(G.left)))$('tm').textContent=h1;if(h2!==(h2=G.pts))$('pt').textContent=h2;if(h3!==(h3=G.mult))$('ml').textContent='×'+h3}
 let last=0,acc=0;function loop(n){const d=Math.min(.1,(n-last)/1000||0);last=n;if(G.run){acc+=d;while(acc>=1/120){step(1/120);acc-=1/120}G.left-=d;hud();if(G.left<=0)end();else if(sent-G.left>=10)report()}draw();requestAnimationFrame(loop)}
 function stop(){if(!G.run)return;G.run=false;G.hold=false;$('pause').hidden=false;report(true)}
-async function end(){G.run=false;G.left=0;G.word=null;$('hud').hidden=true;const rec=G.pts>pet.best;$('ot').textContent=rec?'رقم قياسيّ جديد!':`أحسنت يا ${pet.name}!`;$('os').textContent=G.pts;$('ob').textContent=rec?'أنت أسرع من كلّ المرّات السابقة.':`أفضل نتيجة: ${pet.best}. انتهى وقت اللعب.`;$('over').hidden=false;for(let i=0;i<4;i++){try{const r=await post('/api/play/'+play.id,{left:0,score:G.pts});if(r.ok)break}catch(e){}await new Promise(r=>setTimeout(r,3000))}}
+async function end(){G.run=false;G.left=0;G.word=null;$('hud').hidden=true;const rec=G.pts>pet.best;$('ot').textContent=rec?'رقم قياسيّ جديد!':`أحسنت يا ${pet.name}!`;$('os').textContent=G.pts;$('ob').textContent=rec?'أنت أسرع من كلّ المرّات السابقة.':`أفضل نتيجة: ${pet.best}. انتهى وقت اللعب.`;$('over').hidden=false;if(TEST)return;for(let i=0;i<4;i++){try{const r=await post('/api/play/'+play.id,{left:0,score:G.pts});if(r.ok)break}catch(e){}await new Promise(r=>setTimeout(r,3000))}}
 cv.addEventListener('pointerdown',e=>{e.preventDefault();jump()});for(const e of ['pointerup','pointercancel'])addEventListener(e,()=>G.hold=false);
 addEventListener('keydown',e=>{if(!G.run)return;if((e.code==='Space'||e.code==='ArrowUp')&&!e.repeat){e.preventDefault();jump()}if(e.code==='Escape')stop()});addEventListener('keyup',()=>G.hold=false);addEventListener('contextmenu',e=>e.preventDefault());
 $('pz').onclick=stop;$('res').onclick=()=>{$('pause').hidden=true;G.run=true};document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});addEventListener('pagehide',()=>{if(G.run)report(true)});
@@ -99,8 +99,10 @@ $('sc').innerHTML=SC.map((c,i)=>`<button type="button" data-i="${i}" style="back
 const paint=()=>{scarf=SC[pet.scarf]||SC[0];[...$('sc').children].forEach((b,i)=>{b.classList.toggle('on',i===pet.scarf);b.setAttribute('aria-pressed',i===pet.scarf)});const c=$('fx').getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,440,300);c.translate(228,270);c.scale(2.2,2.2);fox(c,.1,false,7,scarf,false)};
 $('sc').onclick=e=>{const i=e.target.dataset.i;if(i!==undefined){pet.scarf=+i;paint()}};
 $('play').onclick=async()=>{const b=$('play');b.disabled=true;$('im').textContent='';pet.name=$('nm').value.trim()||'غيمة';try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+ if(TEST){play={id:'essai'};reset();G.left=sent=300;$('intro').hidden=true;$('hud').hidden=false;G.run=true;word('هيّا يا '+pet.name+'!');return}
  try{await fetch('/api/pet',{method:'PUT',body:JSON.stringify({name:pet.name,scarf:pet.scarf})});const r=await post('/api/play',{game:'course'});if(r.status===401)return location.href='/';if(r.status===402){$('im').textContent='تحتاجين إلى لعبة مربوحة. أكملي حصّة لتفتحي الباب.';b.disabled=false;return}if(!r.ok)throw 0;play=await r.json();reset();G.pts=play.score||0;G.left=sent=play.left;$('intro').hidden=true;$('hud').hidden=false;G.run=true;word('هيّا يا '+pet.name+'!')}catch(e){$('im').textContent='لا يوجد اتّصال. أعيدي المحاولة.';b.disabled=false}};
-(async()=>{try{const r=await fetch('/api/data');if(r.status===401)return location.href='/';const d=await r.json();if(d.pet)pet={...pet,...d.pet};$('nm').value=pet.name;const a=d.log.find(u=>u.k==='u'&&u.left>0);$('play').textContent=a?'أواصل':'ألعب';$('play').disabled=false}catch(e){$('im').textContent='لا يوجد اتّصال.'}paint()})();
+if(TEST){$('nm').value='غيمة';$('play').disabled=false;$('im').lang='fr';$('im').dir='ltr';$('im').textContent='Mode test : aucun jeton utilisé, rien n’est enregistré.';$('tf').hidden=$('te').hidden=false;$('tf').onclick=()=>{if(G.run){G.have=7;G.fly=8;G.carry=0;G.vy=-300;word('نطير!','#ffd02e')}};$('te').onclick=()=>{if(G.run)G.left=0};document.querySelectorAll('a').forEach(a=>{a.href='/essai'});const a=$('over').querySelector('a');a.textContent='Rejouer';a.lang='fr'}
+else(async()=>{try{const r=await fetch('/api/data');if(r.status===401)return location.href='/';const d=await r.json();if(d.pet)pet={...pet,...d.pet};$('nm').value=pet.name;const a=d.log.find(u=>u.k==='u'&&u.left>0);$('play').textContent=a?'أواصل':'ألعب';$('play').disabled=false}catch(e){$('im').textContent='لا يوجد اتّصال.'}paint()})();
 paint();reset();requestAnimationFrame(loop);
 /*TEST*/
 }
