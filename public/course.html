@@ -100,7 +100,7 @@ function draw(){const vh=VH(),oy=OY();g.setTransform(K,0,0,K,0,0);const q=(G.t/6
  const sx=W*.78,sy=vh*(.17+.16*low*(1-night));if(night<1){g.globalAlpha=1-night;glow(g,sx,sy,Math.min(420,vh*.6),low>.4?'255,170,96':'255,244,214',.5);glow(g,sx,sy,95,'255,250,228',.9);el(g,sx,sy,25,25,'#fffef6');g.globalAlpha=1}
  if(night>0){g.globalAlpha=night;glow(g,sx,sy,170,'190,210,255',.35);el(g,sx,sy,29,29,'#eef0ea');el(g,sx-8,sy-5,7,6,'#d3d7d8');el(g,sx+9,sy+7,5,4,'#d6dada');el(g,sx+5,sy-11,3.4,3,'#d8dcdc');g.globalAlpha=1}
  for(let n=0;n<5;n++){const x=((n*430-G.x*.04)%2150+2150)%2150-380;g.globalAlpha=.85-.55*night;put(g,CL[n%4],x,20+(n*71)%150,.75+(n%3)*.22)}g.globalAlpha=1;
- const b=vh;tile(M1,.05,b-365);veil(hz,.42,b-365,365);tile(M2,.09,b-318);veil(hz,.22,b-318,318);tile(M3,.16,b-352);
+ const b=vh;tile(M1,.05,b-365);veil(hz,.42,b-365,365);tile(M2,.09,b-318);veil(hz,.22,b-318,318);tile(M3,.16,b-352);g.fillStyle='rgb(92,112,84)';g.fillRect(0,b-53,W,53);
  for(let n=0;n<7;n++){const p=1960,x=((n*280-G.x*.3)%p+p)%p-460;put(g,CL[(n+1)%4],x,b-165+(n*37)%46,1.35)}
  veil('rgb(255,150,90)',.2*low*(1-night),b-380,380);veil('rgb(8,18,56)',.55*night,b-400,400);
  g.save();g.translate(FX-G.x,oy);
