@@ -1,6 +1,6 @@
 import http from 'node:http';
 import {readFile} from 'node:fs/promises';
-import {createHmac,createHash,timingSafeEqual} from 'node:crypto';
+import {randomBytes,createHmac,createHash,timingSafeEqual} from 'node:crypto';
 
 const {DATABASE_URL,KID_CODE,PARENT_CODE,SECRET,PORT=10000}=process.env;
 if(!DATABASE_URL||!KID_CODE||!PARENT_CODE||(SECRET||'').length<32){console.error('Variables manquantes : DATABASE_URL, KID_CODE, PARENT_CODE, SECRET (32+)');process.exit(1)}
@@ -10,7 +10,7 @@ pool.on('error',e=>console.error('pg',e.message));
 await pool.query('create table if not exists docs(id text primary key, kind text not null, data jsonb not null, updated_at timestamptz not null default now())');
 /* prénom fourni par l'environnement, jamais dans le code */
 const esc=s=>String(s||'').replace(/[&<>"'`\\{}$]/g,'').trim(),AR=esc(process.env.CHILD_AR)||'بطلة',FR=esc(process.env.CHILD_FR)||'élève';
-const app=(await readFile(new URL('./public/app.html',import.meta.url),'utf8')).replaceAll('{{AR}}',()=>AR).replaceAll('{{FR}}',()=>FR),login=await readFile(new URL('./public/login.html',import.meta.url));
+const app=(await readFile(new URL('./public/app.html',import.meta.url),'utf8')).replaceAll('{{AR}}',()=>AR).replaceAll('{{FR}}',()=>FR),course=await readFile(new URL('./public/course.html',import.meta.url)),login=await readFile(new URL('./public/login.html',import.meta.url));
 
 const sha=s=>createHash('sha256').update(String(s)).digest(),same=(a,b)=>timingSafeEqual(sha(a),sha(b));
 const norm=s=>String(s||'').trim().toUpperCase(),sign=v=>createHmac('sha256',SECRET).update(v).digest('hex');
@@ -20,6 +20,14 @@ function has(req,role){const m=(req.headers.cookie||'').split(/;\s*/).find(c=>c.
 /* limite globale : 20 codes faux par quart d'heure */
 let fails=[];const blocked=()=>{fails=fails.filter(t=>t>Date.now()-9e5);return fails.length>=20};
 const body=req=>new Promise((ok,no)=>{let n=0,b=[];req.on('data',d=>{n+=d.length;if(n>65536){no(Object.assign(new Error('trop grand'),{code:413}));req.destroy()}else b.push(d)});req.on('end',()=>{try{ok(JSON.parse(Buffer.concat(b).toString()||'{}'))}catch{no(Object.assign(new Error('json'),{code:400}))}});req.on('error',no)});
+/* achat d'une partie : solde vérifié ici, une partie entamée est reprise */
+async function buy({game}){if(game!=='course')return null;const c=await pool.connect();try{await c.query('begin');await c.query('select pg_advisory_xact_lock(4207)');
+ const a=await c.query("select data from docs where kind='u' and (data->>'left')::int>0 order by updated_at desc limit 1");if(a.rowCount){await c.query('commit');return a.rows[0].data}
+ const cfg=(await c.query("select data from docs where id='cfg'")).rows[0]?.data||{},lot=cfg.lot||15;
+ const sum=(await c.query("select coalesce(sum(case when kind='s' then (data->>'tok')::int else -(data->>'cost')::int end),0)::int n from docs where kind in ('s','u')")).rows[0].n;
+ if(sum<lot){await c.query('commit');return null}
+ const d={id:'u'+Date.now().toString(36)+randomBytes(3).toString('hex'),k:'u',t:Date.now(),cost:lot,game,left:(cfg.min||5)*60,score:0};
+ await c.query("insert into docs(id,kind,data) values($1,'u',$2)",[d.id,d]);await c.query('commit');return d}catch(e){await c.query('rollback').catch(()=>{});throw e}finally{c.release()}}
 const HEAD={'X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer','X-Robots-Tag':'noindex, nofollow','Cache-Control':'no-store'};
 const json=(res,code,o,h={})=>{res.writeHead(code,{...HEAD,'Content-Type':'application/json; charset=utf-8',...h});res.end(JSON.stringify(o))};
 const html=(res,b)=>{res.writeHead(200,{...HEAD,'Content-Type':'text/html; charset=utf-8'});res.end(b)};
@@ -28,15 +36,23 @@ http.createServer(async(req,res)=>{try{
  const path=new URL(req.url,'http://x').pathname,M=req.method,parent=has(req,'parent'),kid=parent||has(req,'kid');
  if(path==='/healthz')return json(res,200,{ok:true});
  if(path==='/'&&M==='GET')return html(res,kid?app:login);
+ if(path==='/course'&&M==='GET'){if(kid)return html(res,course);res.writeHead(302,{...HEAD,Location:'/'});return res.end()}
  if(path==='/api/login'&&M==='POST'){if(blocked())return json(res,429,{error:'attendre'});const {code}=await body(req),c=norm(code);
   if(same(c,norm(PARENT_CODE)))return json(res,200,{role:'parent'},{'Set-Cookie':[cookie('kid',180*86400),cookie('parent',1800)]});
   if(same(c,norm(KID_CODE)))return json(res,200,{role:'kid'},{'Set-Cookie':cookie('kid',180*86400)});
   fails.push(Date.now());return json(res,401,{error:'code'})}
  if(!kid)return json(res,401,{error:'connexion'});
  if(path==='/api/leave'&&M==='POST')return json(res,200,{ok:true},{'Set-Cookie':cookie('parent',0)});
- if(path==='/api/data'&&M==='GET'){const {rows}=await pool.query('select id,kind,data from docs');return json(res,200,{log:rows.filter(r=>r.kind!=='cfg').map(r=>r.data),cfg:rows.find(r=>r.kind==='cfg')?.data||null})}
- if(path==='/api/cfg'&&M==='PUT'){if(!parent)return json(res,403,{error:'parent'});const b=await body(req);if(![6,8,10].includes(b.n)||![10,15,20].includes(b.lot))return json(res,400,{error:'valeur'});
-  await pool.query("insert into docs(id,kind,data) values('cfg','cfg',$1) on conflict(id) do update set data=excluded.data,updated_at=now()",[{n:b.n,lot:b.lot}]);return json(res,200,{ok:true})}
+ if(path==='/api/data'&&M==='GET'){const {rows}=await pool.query('select id,kind,data from docs');return json(res,200,{log:rows.filter(r=>r.kind==='s'||r.kind==='u').map(r=>r.data),cfg:rows.find(r=>r.kind==='cfg')?.data||null,pet:rows.find(r=>r.kind==='pet')?.data||null})}
+ if(path==='/api/cfg'&&M==='PUT'){if(!parent)return json(res,403,{error:'parent'});const b=await body(req);b.min??=5;if(![3,5,10].includes(b.min)||![6,8,10].includes(b.n)||![10,15,20].includes(b.lot))return json(res,400,{error:'valeur'});
+  await pool.query("insert into docs(id,kind,data) values('cfg','cfg',$1) on conflict(id) do update set data=excluded.data,updated_at=now()",[{n:b.n,lot:b.lot,min:b.min}]);return json(res,200,{ok:true})}
+ if(path==='/api/pet'&&M==='PUT'){const b=await body(req),d={name:String(b.name||'').trim().slice(0,12),scarf:[0,1,2,3,4,5].includes(b.scarf)?b.scarf:0};await pool.query("insert into docs(id,kind,data) values('pet','pet',$1) on conflict(id) do update set data=docs.data||excluded.data,updated_at=now()",[d]);return json(res,200,{ok:true})}
+ if(path==='/api/play'&&M==='POST'){const r=await buy(await body(req));return json(res,r?200:402,r||{error:'solde'})}
+ const pm=path.match(/^\/api\/play\/(u[a-z0-9]{5,30})$/);
+ if(pm&&M==='POST'){const b=await body(req);if(!Number.isInteger(b.left)||b.left<0||!Number.isInteger(b.score)||b.score<0||b.score>1e5)return json(res,400,{error:'format'});
+  /* le temps restant ne peut que baisser */
+  const q=await pool.query("update docs set data=data||jsonb_build_object('left',least((data->>'left')::int,$2::int),'score',$3::int),updated_at=now() where id=$1 and kind='u' and (data->>'left')::int>0 returning 1",[pm[1],b.left,b.score]);
+  if(q.rowCount)await pool.query("insert into docs(id,kind,data) values('pet','pet',jsonb_build_object('best',$1::int)) on conflict(id) do update set data=docs.data||jsonb_build_object('best',greatest(coalesce((docs.data->>'best')::int,0),$1::int))",[b.score]);return json(res,200,{ok:true})}
  const m=path.match(/^\/api\/log\/([su][a-z0-9]{5,30})$/);
  if(m&&M==='PUT'){const b=await body(req),k=m[1][0];if(b.id!==m[1]||b.k!==k)return json(res,400,{error:'format'});
   if(k==='u'){if(!parent)return json(res,403,{error:'parent'});if(![10,15,20].includes(b.cost))return json(res,400,{error:'valeur'});
