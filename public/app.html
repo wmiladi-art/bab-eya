@@ -78,6 +78,7 @@ bdi.m{direction:ltr;unicode-bidi:isolate;display:inline-block;white-space:nowrap
  <form id="gate" class="row" style="margin-top:20px"><label for="code">Code parent</label><input id="code" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false"><button class="go" style="font-size:18px">Ouvrir</button><span id="gateMsg"></span></form>
  <div id="pan" hidden>
   <p id="sync"></p><div class="big" id="big"></div>
+  <div class="row" id="kids"></div>
   <h2>Par compétence</h2><p>Part de réussite du premier coup, sur les 20 dernières questions.</p><div id="sk"></div>
   <h2>Par opération</h2><div id="ops"></div>
   <h2>Mots qu'elle a consultés</h2><p id="words"></p>
@@ -134,28 +135,38 @@ const XT={a3:[41,58,x=>`عمر المدير #${x}# سنة.`],m6:[7,12,x=>`رتّ
 const E=[['+',1,(a,b)=>`[udif|أضيف] #${b}# إلى #${a}#`],['+',1,(a,b)=>`[majmu|مجموع] #${a}# و #${b}#`],['-',1,(a,b)=>`[atrah|أطرح] #${b}# من #${a}#`],['-',1,(a,b)=>`#${a}# [naqis|ناقص] #${b}#`],['×',1,(a)=>`[diaf|ضعف] #${a}#`,2],['×',1,(a,b)=>`[jida|جداء] #${a}# و #${b}#`],['÷',1,(a)=>`[nisf|نصف] #${a}#`,2],['-',2,(a,b)=>`[farq|الفرق] بين #${a}# و #${b}#`],['×',2,(a,b)=>`#${a}# [mukarrar|مكرّر] #${b}# مرّات`],['×',2,(a)=>`[adaf|ثلاثة أضعاف] #${a}#`,3],['÷',2,(a)=>`[thulth|ثلث] #${a}#`,3],['÷',2,(a)=>`[rubu|ربع] #${a}#`,4],['÷',2,(a,b)=>`[kharij|خارج قسمة] #${a}# على #${b}#`],['+',2,(a,b)=>`عدد [akbar|أكبر] من #${a}# بـ #${b}#`],['-',2,(a,b)=>`عدد [asghar|أصغر] من #${a}# بـ #${b}#`],['-',3,(a,b)=>`العدد الذي إذا [udif|أضفنا] إليه #${b}# وجدنا #${a}#`],['+',3,(a,b)=>`العدد الذي إذا [atrah|طرحنا] منه #${b}# وجدنا #${a}#`],['×',3,(a)=>`العدد الذي [nisf|نصفه] هو #${a}#`,2],['÷',3,(a)=>`العدد الذي [diaf|ضعفه] هو #${a}#`,2]];
 const H=[{'+':(a,b,g)=>`عند ${g} ${c(a,'st')}، وأعطتها أختها ${c(b,'st')}. كم طابعًا أصبح عندها؟`,'-':(a,b,g)=>`كان عند ${g} ${c(a,'st')}، أعطت منها ${c(b,'st')} لأختها. كم طابعًا بقي عندها؟`,'×':(a,b,g)=>`عند ${g} ${c(b,'alb')}، في كلّ ألبوم ${c(a,'st')}. كم طابعًا عندها؟`,'÷':(a,b,g)=>`وزّعت ${g} ${c(a,'st')} على ${c(b,'fr')} بالتساوي. كم طابعًا أخذت كلّ صديقة؟`},
 {'+':(a,b)=>`في الرفّ الأوّل ${c(a,'bk')} وفي الرفّ الثاني ${c(b,'bk')}. كم كتابًا في الرفّين معًا؟`,'-':(a,b)=>`في المكتبة ${c(a,'bk')}، أخذ التلاميذ منها ${c(b,'bk')}. كم كتابًا بقي فيها؟`,'×':(a,b)=>`في المكتبة ${c(b,'shf')}، في كلّ رفّ ${c(a,'bk')}. كم كتابًا في المكتبة؟`,'÷':(a,b)=>`نرتّب ${c(a,'bk')} على ${c(b,'shf')}، نفس العدد في كلّ رفّ. كم كتابًا في الرفّ الواحد؟`}];
+/* 2e année : autres niveaux, nombres plus petits, multiplication au niveau 2, partage au niveau 3 */
+const G2=window.NIV===2,AL=l=>G2?['+','-',...(l>1?['×']:[]),...(l>2?['÷']:[])]:Object.keys(OP);
+if(G2){const L={a1:1,a2:1,a3:1,s1:1,s2:1,s4:2,m1:2,m2:2,m6:2,m7:2,a4:3,s3:3,s6:3,m3:3,d1:3,d2:3,d4:3};T.splice(0,T.length,...T.filter(t=>L[t.id]).map(t=>({...t,l:L[t.id],max:3})));[1,1,1,1,2,3,3,2,2].forEach((l,i)=>E[i][1]=l);for(let i=9;i<E.length;i++)E[i][1]=9;
+ XT.a3=[11,14,x=>`في مدرستنا #${x}# قسمًا.`];XT.d4=[7,11,XT.d4[2]]}
 const SK={mots:"Écrire une expression en nombres (« ضعف 12 »)",op:"Écrire l'opération d'une situation",hist:"Retrouver l'histoire d'un calcul",prob:'Résoudre un problème étape par étape'};
 /* ---------- fabrication des questions (données pures) ---------- */
-function nums(o,l,two){for(let k=0;k<400;k++){let a,b;
+function nums2(o,l,two){for(let k=0;k<400;k++){let a,b;
+ if(o==='+'){a=R(...[[5,35],[12,65],[35,140]][l-1]);b=R(...[[3,15],[8,40],[20,90]][l-1]);if(a+b>[50,100,200][l-1])continue}
+ else if(o==='-'){a=R(...[[9,30],[21,99],[60,190]][l-1]);b=R(...[[3,12],[6,60],[15,120]][l-1])}
+ else if(o==='×'){b=two||R(3,5);a=two?(l<3?R(4,15):R(8,40)):l<3?P([3,4,5,10]):R(3,10)}
+ else{b=two||R(3,5);a=b*(two?R(4,15):R(3,6))}
+ if(fine(a)&&(two||fine(b))&&fine(calc(a,o,b))&&a!==b)return[a,b]}return o==='-'||o==='+'?[24,6]:[12,3]}
+function nums(o,l,two){if(G2)return nums2(o,l,two);for(let k=0;k<400;k++){let a,b;
  if(o==='+'){a=l<2?R(12,60):R(110,480);b=l<2?R(5,30):R(35,240)}
  else if(o==='-'){a=l<2?R(20,70):R(130,520);b=l<2?R(4,a-5):R(25,a-20)}
  else if(o==='×'){b=two||R(3,9);a=two?(l<2?R(11,30):R(25,90)):l<2?R(3,9):R(11,25)}
  else{b=two||R(3,9);a=b*(two?(l<2?R(6,25):R(20,60)):l<2?R(3,9):R(11,20))}
  if(fine(a)&&(two||fine(b))&&fine(calc(a,o,b))&&a!==b)return[a,b]}return[24,6]}
-function near(b0){const b=b0||R(3,9);return[b*R(b<4?5:3,9),b]}
+function near(b0,o,l){if(G2&&o)return nums2(o,l,b0);if(G2){const b=R(3,5);return[b*R(2,5),b]}const b=b0||R(3,9);return[b*R(b<4?5:3,9),b]}
 const val=(f,...x)=>typeof f==='function'?f(...x):f;
 function make(sk,o,l,used){
- if(sk==='mots'){let L=E.map((e,i)=>[e,i]).filter(([e,i])=>e[0]===o&&e[1]<=l&&!used.has('e'+i));if(!L.length)L=E.map((e,i)=>[e,i]).filter(([e])=>e[0]===o&&e[1]<=l);const top=L.filter(([e])=>e[1]===l);const [e,i]=P(top.length&&Math.random()<.65?top:L);used.add('e'+i);const [a,b]=near(e[3]);return{sk,o,l,id:'e'+i,a,b,txt:e[2](a,b)}}
+ if(sk==='mots'){let L=E.map((e,i)=>[e,i]).filter(([e,i])=>e[0]===o&&e[1]<=l&&!used.has('e'+i));if(!L.length)L=E.map((e,i)=>[e,i]).filter(([e])=>e[0]===o&&e[1]<=l);const top=L.filter(([e])=>e[1]===l);const [e,i]=P(top.length&&Math.random()<.65?top:L);used.add('e'+i);const [a,b]=near(e[3],o,l);return{sk,o,l,id:'e'+i,a,b,txt:e[2](a,b)}}
  if(sk==='hist'){const [a,b]=near(),g=P(GS),h=P(H),ops=mix([o,...mix(Object.keys(OP).filter(x=>x!==o)).slice(0,2)]);return{sk,o,l,id:'h',a,b,txt:'',ch:ops.map(x=>({o:x,t:h[x](a,b,g)}))}}
  let L=T.filter(t=>t.o===o&&t.l<=l&&!used.has(t.id));if(!L.length)L=T.filter(t=>t.o===o&&t.l<=l);const top=L.filter(t=>t.l===l),t=P(top.length&&Math.random()<.65?top:L);used.add(t.id);
  const [a,b]=nums(o,Math.min(l,t.max||3),t.two),[g,h]=mix(GS),m=P(BS);let txt=t.t(a,b,g,h,m),x=0;
- if(sk==='prob'){const X=XT[t.id]||(t.who==='m'?[7,10,(x,g,m)=>`عمر ${m} #${x}# سنوات.`]:[7,10,(x,g)=>`عمر ${g} #${x}# سنوات.`]);do x=R(X[0],X[1]);while(x===a||x===b);txt=X[2](x,g,m)+' '+txt}
+ if(sk==='prob'&&!(G2&&l<2)){const X=XT[t.id]||(t.who==='m'?[7,10,(x,g,m)=>`عمر ${m} #${x}# سنوات.`]:[7,10,(x,g)=>`عمر ${g} #${x}# سنوات.`]);do x=R(X[0],X[1]);while(x===a||x===b);txt=X[2](x,g,m)+' '+txt}
  return{sk,o,l,id:t.id,a,b,x,two:t.two||0,txt,n:t.n,s:t.s,y:val(t.y,g,h),ask:val(t.ask,g,h,m)}}
 /* ---------- stockage: journal ajouté, jamais écrasé ---------- */
-const K='bab-1';let log={},cfg={n:8,lot:15,min:5},online=false;
+const K='bab-'+(window.KID||1);let log={},cfg={n:G2?6:8,lot:15,min:5},online=false;
 {const d=Bab.load();log=d.log;cfg=d.cfg}
 const keep=()=>Bab.store(log,cfg);
-const send=(m,u,b)=>fetch(u,{method:m,body:b?JSON.stringify(b):undefined});
+const send=(m,u,b)=>fetch(u,{method:m,headers:{'x-kid':String(window.KID||1)},body:b?JSON.stringify(b):undefined});
 const put=r=>{log[r.id]=r;keep();Bab.soon()};
 const size=r=>(r.items||[]).length;
 const fromStore=()=>{const d=Bab.load();log=d.log;cfg=d.cfg};Bab.on(ok=>{online=ok;fromStore();refresh()});const pull=()=>Bab.sync();
@@ -163,7 +174,7 @@ const sess=()=>Object.values(log).filter(r=>r.k==='s').sort((a,b)=>a.t-b.t),item
 /* une partie gagnée garde son prix même si le réglage change: chaque utilisation note son coût */
 const toks=()=>sess().reduce((s,r)=>s+(r.tok||0),0)-Object.values(log).filter(r=>r.k==='u').reduce((s,r)=>s+(r.cost||0),0);
 const tickets=()=>Math.max(0,Math.floor(toks()/cfg.lot)),studs=()=>Math.max(0,toks())%cfg.lot;
-const level=sk=>{let l=1,w=[];for(const i of items())if(i.sk===sk){w.push(i.f);if(w.length>=6){const r=w.slice(-6).filter(Boolean).length;if(r>=5&&l<3){l++;w=[]}else if(r<=2&&l>1){l--;w=[]}}}return l};
+const level=sk=>{let l=1,w=[];for(const i of items())if(i.sk===sk){w.push(i.f);if(G2&&l<3&&w.length>=4&&w.slice(-4).every(Boolean)){l++;w=[];continue}if(w.length>=6){const r=w.slice(-6).filter(Boolean).length;if(r>=5&&l<3){l++;w=[]}else if(r<=2&&l>1){l--;w=[]}}}return l};
 const weak=()=>{const I=items().slice(-40);return Object.fromEntries(Object.keys(OP).map(o=>{const L=I.filter(i=>i.o===o);return[o,1+3*(L.length?L.filter(i=>!i.f).length/L.length:.3)]}))};
 /* ---------- porte ---------- */
 function door(n,lot,tk){const rows=lot/5,s=[];for(let i=0;i<lot;i++){const r=Math.floor(i/5),q=i%5,x=[70,96,204,230,r%2?184:116][q],y=175+r*(rows>1?170/(rows-1):0);s.push([x,y,i<n])}
@@ -194,7 +205,7 @@ for(const [i,u] of [['goRace','/course'],['goQuiz','/quiz']])$(i).onclick=()=>{l
 let S=null;try{const s=JSON.parse(localStorage.getItem(K+'-cur')||'null');if(s&&s.v===3&&dayKey(s.t)===dayKey(Date.now())&&s.i<s.qs.length)S=s}catch(e){}
 const keepS=()=>{try{S?localStorage.setItem(K+'-cur',JSON.stringify(S)):localStorage.removeItem(K+'-cur')}catch(e){}};
 function build(){const n=cfg.n,plan={6:['mots','op','op','hist','prob','prob'],8:['mots','mots','op','op','hist','op','prob','prob'],10:['mots','mots','op','op','hist','op','hist','prob','prob','prob']}[n]||['mots','op','op','hist','prob','prob'],w=weak(),used=new Set,cnt={};
- return plan.map(sk=>{const os=Object.keys(OP).map(o=>[o,w[o]/(1+2*(cnt[o]||0))]);let r=Math.random()*os.reduce((s,x)=>s+x[1],0),o='+';for(const x of os){if((r-=x[1])<=0){o=x[0];break}}cnt[o]=(cnt[o]||0)+1;return make(sk,o,level(sk),used)})}
+ return plan.map(sk=>{const os=AL(level(sk)).map(o=>[o,w[o]/(1+2*(cnt[o]||0))]);let r=Math.random()*os.reduce((s,x)=>s+x[1],0),o='+';for(const x of os){if((r-=x[1])<=0){o=x[0];break}}cnt[o]=(cnt[o]||0)+1;return make(sk,o,level(sk),used)})}
 let voice=null;const vs=()=>{try{voice=speechSynthesis.getVoices().find(v=>/^ar/i.test(v.lang))||null}catch(e){}};vs();try{speechSynthesis.addEventListener('voiceschanged',vs)}catch(e){}
 const plain=t=>t.replace(/\[\w+\|([^\]]+)\]/g,'$1').replace(/#(\d+)#/g,'$1');
 const rich=(t,tap)=>t.replace(/\[(\w+)\|([^\]]+)\]/g,'<button class="w" data-w="$1">$2</button>').replace(/#(\d+)#/g,tap?'<button class="num" data-n="$1">$1</button>':'<bdi class="m"><b>$1</b></bdi>');
@@ -225,14 +236,14 @@ function check(){const u=typed.split('=')[0].split('+');if(Q.o==='×'&&u.length>
  miss(w);if(err>=2)return finish(false);toDemo()}
 /* après une erreur : une question du même genre revient un peu plus tard */
 function twin(){if(!err||Q.sk==='prob'||Q.tw||S.qs.length>=12||S.qs.filter(q=>q.tw).length>=3)return;let q;
- if(Q.sk==='mots'){const e=E[+Q.id.slice(1)];let a,b,n=0;do [a,b]=near(e[3]);while(a===Q.a&&n++<20);q={...Q,a,b,txt:e[2](a,b)}}
+ if(Q.sk==='mots'){const e=E[+Q.id.slice(1)];let a,b,n=0;do [a,b]=near(e[3],Q.o,Q.l);while(a===Q.a&&n++<20);q={...Q,a,b,txt:e[2](a,b)}}
  else q=make(Q.sk,Q.o,Q.l,new Set([Q.id]));
  q.tw=1;S.qs.splice(Math.min(S.i+2,S.qs.length),0,q)}
 const TI={mots:'اكتبي هذه العبارة بالأعداد.',op:'اكتبي العمليّة التي تعطي الجواب.',hist:'أيّ قصّة تناسب هذه العمليّة؟'};
 const ST=['عمّ نبحث؟','المسي الأعداد التي نحتاجها للجواب، ثمّ أكّدي.','أيّ عمليّة نحتاج؟','احسبي النتيجة.'];
 function draw(){Q=S.qs[S.i];err=S.err||0;step=S.step||0;typed='';lock=false;hers=S.hers||[];dn=0;fb.innerHTML='';$('pg').style.width=S.i/S.qs.length*100+'%';$('tk').textContent=S.tok;body()}
 function opt(L,long){return`<div class="opts ${long?'long':''}">${L.map(([k,t])=>`<button data-k="${esc(k)}">${t}</button>`).join('')}</div>`}
-const opsBtn=()=>opt(Object.keys(OP).map(o=>[o,`${OP[o][0]} ${mx(SG[o])}`]));
+const opsBtn=()=>opt((G2&&Q.l<3?['+','-','×']:Object.keys(OP)).map(o=>[o,`${OP[o][0]} ${mx(SG[o])}`]));
 function body(){const p=Q.sk==='prob';let h=(Q.tw?'<p>سؤال شبيه بسؤال سابق، لنتأكّد أنّك فهمت.</p>':'')+`<h2>${S.dm?'ليس بعد. لنمثّل ما يحدث.':p?ST[step]:Q.sk==='op'&&step===1?`النتيجة ${mx(calc(Q.a,Q.o,Q.b))} صحيحة. ماذا وجدنا؟`:TI[Q.sk]}</h2>`;if(p)h+=`<div class="steps">${ST.map((_,i)=>`<i class="${i<step?'d':i===step?'c':''}"></i>`).join('')}</div>`;
  h+=`<div class="story">${Q.sk==='hist'?mx('<b>'+ex(Q.a,Q.o,Q.b)+'</b>'):rich(Q.txt,p&&step===1)}</div><div id="gl" aria-live="polite"></div>`;
  if(Q.sk!=='hist')h+=`<div class="row">${voice?'<button class="quiet" id="read">أسمع النصّ</button>':''}<span>المسي الكلمة المنقّطة لتعرفي معناها.</span></div>`;
@@ -295,11 +306,16 @@ function panel(){const I=items(),D=sess(),pc=L=>L.length?Math.round(L.filter(i=>
  const w={};D.forEach(r=>Object.entries(r.words||{}).forEach(([k,n])=>w[k]=(w[k]||0)+n));$('words').textContent=Object.entries(w).filter(([k])=>G[k]).sort((a,b)=>b[1]-a[1]).slice(0,12).map(([k,n])=>`${G[k][1]} (${n})`).join(' · ')||'Aucun pour le moment.';
  const tw=I.filter(i=>i.tw);$('twins').textContent=tw.length?`Une question du même genre est revenue ${tw.length} fois. Réussie du premier coup : ${tw.filter(i=>i.f).length} fois.`:'Une question du même genre revient plus tard dans la séance. Aucune pour le moment.';
  const er=I.filter(i=>!i.f).slice(-10).reverse();$('errs').innerHTML=er.map(i=>`<li><p dir="${i.sk==='hist'?'ltr':'rtl'}" lang="ar">${esc(i.txt)}</p><p>Essais faux : <bdi>${esc(i.bad)}</bdi></p><p>Attendu : <b>${esc(i.good)}</b></p></li>`).join('')||'<li>Aucune erreur enregistrée.</li>';
+ const KS=window.KIDS||[];$('kids').innerHTML=KS.length>1?'<span>Changer le compte de cet appareil :</span>'+KS.map(x=>`<button class="quiet" data-kid="${x.k}" ${x.k===window.KID?'disabled aria-current="true" style="opacity:.6"':''}>${esc(x.fr)}</button>`).join(''):'';
  $('reps').innerHTML=D.flatMap(r=>r.rep||[]).slice(-10).reverse().map(x=>`<li><p dir="rtl" lang="ar">${esc(x.txt)}</p><p>${esc(SK[x.sk]||'')}</p></li>`).join('')||'<li>Aucune question signalée.</li>';$('cfgN').value=cfg.n;$('cfgL').value=cfg.lot;$('cfgM').value=cfg.min||5;const t=tickets();$('tick').textContent=`Parties gagnées à utiliser : ${t}. {{FR}} les utilise dans « Jeux ». Tu peux aussi en échanger une contre une autre récompense.`;$('use').disabled=!t}
 const lockd=s=>{if(s===403){$('pan').hidden=true;$('gate').hidden=false;$('gateMsg').textContent='Session parent expirée : retape le code.'}else $('sync').textContent='Non enregistré : vérifie la connexion.'};
 const setc=async()=>{const n={n:+$('cfgN').value,lot:+$('cfgL').value,min:+$('cfgM').value};let st=0;try{st=(await send('PUT','/api/cfg',n)).status}catch(e){}if(st===200){cfg=n;keep()}panel();if(st!==200)lockd(st)};$('cfgN').onchange=setc;$('cfgL').onchange=setc;$('cfgM').onchange=setc;
 $('use').onclick=async()=>{if(!tickets())return;$('use').disabled=true;const u={id:'u'+Date.now().toString(36)+R(100,999),k:'u',t:Date.now(),cost:cfg.lot};let st=0;try{st=(await send('PUT','/api/log/'+u.id,u)).status}catch(e){}if(st===200){log[u.id]=u;keep()}panel();if(st!==200)lockd(st)};
-show(location.hash==='#games'?'games':'home');pull();
+/* le parent passe d'une enfant à l'autre : les résultats en attente partent d'abord */
+$('kids').onclick=async e=>{const k=+e.target.dataset.kid;if(!k)return;if(S&&S.items.length)save();const ok=await pull();if(!ok||Bab.pending()){$('sync').textContent='Résultats pas encore envoyés : attends Internet, puis réessaie.';return}
+ const r=await send('POST','/api/child',{k}).catch(()=>null);if(!r||!r.ok)return lockd(r?r.status:0);try{await caches.delete('bab-v1');sessionStorage.setItem('bab-par','1')}catch(x){}location.replace('/')};
+let par=false;try{par=sessionStorage.getItem('bab-par')==='1';sessionStorage.removeItem('bab-par')}catch(e){}
+show(location.hash==='#games'?'games':'home');if(par){$('gate').hidden=true;$('pan').hidden=false;show('parent')}pull();
 if('serviceWorker' in navigator){navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&'pret' in e.data){pret=e.data.pret;etat()}});navigator.serviceWorker.register('/sw.js').then(()=>navigator.serviceWorker.ready).then(r=>r.active.postMessage('pret')).catch(()=>{});try{navigator.storage?.persist?.()}catch(e){}}
 }
 </script></body></html>
