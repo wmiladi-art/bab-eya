@@ -76,6 +76,7 @@ bdi.m{direction:ltr;unicode-bidi:isolate;display:inline-block;white-space:nowrap
   <h2>Par compétence</h2><p>Part de réussite du premier coup, sur les 20 dernières questions.</p><div id="sk"></div>
   <h2>Par opération</h2><div id="ops"></div>
   <h2>Mots qu'elle a consultés</h2><p id="words"></p>
+  <h2>Questions qu'elle n'a pas comprises</h2><ul class="errs" id="reps"></ul>
   <h2>Dernières erreurs</h2><ul class="errs" id="errs"></ul>
   <h2>Réglages</h2>
   <div class="row"><label for="cfgN">Questions par séance</label><select id="cfgN"><option>6</option><option>8</option><option>10</option></select><label for="cfgL">Jetons pour une partie</label><select id="cfgL"><option>10</option><option>15</option><option>20</option></select><label for="cfgM">Minutes par partie</label><select id="cfgM"><option>3</option><option>5</option><option>10</option></select></div>
@@ -88,7 +89,7 @@ bdi.m{direction:ltr;unicode-bidi:isolate;display:inline-block;white-space:nowrap
 const $=i=>document.getElementById(i),R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),P=a=>a[R(0,a.length-1)],mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 /* ---------- langue ---------- */
-const N={page:['صفحة','صفحةً','صفحات'],st:['طابع','طابعًا','طوابع'],apl:['تفّاحة','تفّاحةً','تفّاحات'],org:['برتقالة','برتقالةً','برتقالات'],pen:['قلم','قلمًا','أقلام'],din:['دينار','دينارًا','دنانير'],chr:['كرسيّ','كرسيًّا','كراسٍ'],bk:['كتاب','كتابًا','كتب'],cn:['حبّة حلوى','حبّة حلوى','حبّات حلوى'],egg:['بيضة','بيضةً','بيضات'],box:['علبة','علبةً','علب'],cp:['كرّاس','كرّاسًا','كراريس'],girl:['بنت','بنتًا','بنات'],boy:['ولد','ولدًا','أولاد'],pup:['تلميذ','تلميذًا','تلاميذ'],kid:['طفل','طفلًا','أطفال'],shf:['رفّ','رفًّا','رفوف'],row:['صفّ','صفًّا','صفوف'],pas:['راكب','راكبًا','ركّاب'],alb:['ألبوم','ألبومًا','ألبومات'],fr:['صديقة','صديقةً','صديقات']};
+const N={page:['صفحة','صفحة','صفحات'],st:['طابع','طابعًا','طوابع'],apl:['تفّاحة','تفّاحة','تفّاحات'],org:['برتقالة','برتقالة','برتقالات'],pen:['قلم','قلمًا','أقلام'],din:['دينار','دينارًا','دنانير'],chr:['كرسيّ','كرسيًّا','كراسٍ'],bk:['كتاب','كتابًا','كتب'],cn:['حبّة حلوى','حبّة حلوى','حبّات حلوى'],egg:['بيضة','بيضة','بيضات'],box:['علبة','علبة','علب'],cp:['كرّاس','كرّاسًا','كراريس'],girl:['بنت','بنتًا','بنات'],boy:['ولد','ولدًا','أولاد'],pup:['تلميذ','تلميذًا','تلاميذ'],kid:['طفل','طفلًا','أطفال'],shf:['رفّ','رفًّا','رفوف'],row:['صفّ','صفًّا','صفوف'],pas:['راكب','راكبًا','ركّاب'],alb:['ألبوم','ألبومًا','ألبومات'],tray:['طبق','طبقًا','أطباق'],vase:['مزهريّة','مزهريّة','مزهريّات'],flw:['زهرة','زهرة','زهرات'],fr:['صديقة','صديقة','صديقات']};
 const c=(n,k)=>{const r=n%100,f=N[k];return '#'+n+'# '+(r>=3&&r<=10?f[2]:r>10?f[1]:f[0])},fine=n=>n>2&&(n%100===0||n%100>2);
 /* mot: [explication simple, français] */
 const G={majmu:['كلّ الأشياء معًا','le total, tout ensemble'],asbaha:['صار الآن','est devenu, maintenant'],ahda:['أعطتها هديّة','lui a offert'],jumli:['عدد الجميع معًا','le nombre total'],anfaqa:['صرف مالًا ليشتري','a dépensé'],baqia:['ما لم يذهب، ما زال موجودًا','il reste'],bidaya:['قبل أن يتغيّر أيّ شيء','au début'],aqall:['عدده أصغر','moins que'],yazid:['عدده أكبر','dépasse, est plus grand que'],arjaa:['أعاد لها جزءًا من المال','lui a rendu'],farq:['كم بين العدد الكبير والعدد الصغير','la différence, l’écart'],yalzam:['ما زالت تحتاج إلى','il lui faut encore'],kull:['واحد ثمّ واحد ثمّ واحد... لهم نفس العدد','chaque'],wahid:['شيء واحد فقط','un seul, l’unité'],thaman:['المال الذي ندفعه لنشتري','le prix'],diaf:['العدد مرّتين','le double'],saff:['أشياء مرتّبة على خطّ واحد','une rangée'],wazzaa:['أعطى جزءًا لكلّ واحد','a distribué, partagé'],tasawi:['كلّ واحد يأخذ نفس العدد','à parts égales'],nafs:['العدد لا يتغيّر من واحد إلى آخر','le même nombre'],yamla:['يضع فيها حتّى لا يبقى مكان','remplit'],nisf:['جزء واحد من جزأين متساويين','la moitié'],thulth:['جزء واحد من ثلاثة أجزاء متساوية','le tiers'],rubu:['جزء واحد من أربعة أجزاء متساوية','le quart'],dafaa:['أعطى المال للبائع','a payé'],udif:['أضع معه عددًا آخر','j’ajoute'],atrah:['أنزع، آخذ منه','j’enlève, je soustrais'],jida:['نتيجة عمليّة الضرب','le produit'],naqis:['ننزع منه','moins'],mukarrar:['نعيده عدّة مرّات','répété'],kharij:['نتيجة عمليّة القسمة','le quotient'],akbar:['فوقه في العدد','plus grand que'],asghar:['تحته في العدد','plus petit que'],adaf:['نعيد العدد 3 مرّات','trois fois le nombre'],rabiha:['أخذ أشياء جديدة','a gagné']};
@@ -97,28 +98,32 @@ const ex=(a,o,b)=>`${a} ${SG[o]} ${b}`,mx=t=>`<bdi class="m">${t}</bdi>`;
 const GS=['سلمى','مريم','ليلى','أمل'],BS=['أحمد','سامي','يوسف'];
 /* ---------- situations: o opération, l niveau, max plafond des nombres, two=facteur implicite, t texte, n nom du résultat, ask [bonne, fausses], s schéma, y pourquoi ---------- */
 const T=[
-{id:'a1',o:'+',l:1,max:1,t:(a,b,g)=>`قرأت ${g} ${c(a,'page')} صباحًا و${c(b,'page')} مساءً. كم صفحةً قرأت في [majmu|المجموع]؟`,n:'page',ask:['عدد كلّ الصفحات التي قرأتها','عدد صفحات الصباح فقط','عدد الصفحات الباقية'],s:'tot',y:'نضع صفحات الصباح مع صفحات المساء.'},
+{id:'a1',o:'+',l:1,max:1,t:(a,b,g)=>`قرأت ${g} ${c(a,'page')} في الصباح و${c(b,'page')} في المساء. كم صفحة قرأت في [majmu|المجموع]؟`,n:'page',ask:['عدد كلّ الصفحات التي قرأتها','عدد صفحات الصباح فقط','عدد الصفحات الباقية'],s:'tot',y:'نضع صفحات الصباح مع صفحات المساء.'},
 {id:'a2',o:'+',l:1,t:(a,b,g)=>`كان عند ${g} ${c(a,'st')}، ثمّ [ahda|أهدتها] خالتها ${c(b,'st')}. كم طابعًا [asbaha|أصبح] عندها؟`,n:'st',ask:['عدد الطوابع عندها الآن','عدد الطوابع عند خالتها','عدد الطوابع التي ضاعت'],s:'tot',y:'أخذت طوابع جديدة، فصار العدد أكبر.'},
 {id:'a3',o:'+',l:2,t:(a,b)=>`في مدرستنا ${c(a,'girl')} و${c(b,'boy')}. ما هو [jumli|العدد الجمليّ] للتلاميذ؟`,n:'pup',ask:['عدد البنات والأولاد معًا','عدد الأولاد فقط','كم تزيد البنات عن الأولاد'],s:'tot',y:'التلاميذ هم البنات والأولاد معًا.'},
 {id:'a4',o:'+',l:3,max:1,t:(a,b,g)=>`[anfaqa|أنفقت] ${g} ${c(a,'din')} و[baqia|بقي] عندها ${c(b,'din')}. كم دينارًا كان عندها [bidaya|في البداية]؟`,n:'din',ask:['المال الذي كان عندها قبل الشراء','المال الذي بقي عندها','ثمن ما اشترته'],s:'tot',y:'في البداية كان عندها ما أنفقته وما بقي معًا. كلمة «بقي» لا تعني دائمًا الطرح.'},
 {id:'a5',o:'+',l:3,t:(a,b,g,h)=>`عند ${g} ${c(a,'st')}، وهذا العدد [aqall|أقلّ] ممّا عند ${h} بـ ${c(b,'st')}. كم طابعًا عند ${h}؟`,n:'st',ask:(g,h)=>['عدد طوابع '+h,'عدد طوابع '+g,'عدد طوابعهما معًا'],s:'cmpmax',y:(g,h)=>`${g} عندها أقلّ، إذن ${h} عندها أكثر.`},
-{id:'s1',o:'-',l:1,max:1,t:(a,b)=>`كان في الصندوق ${c(a,'apl')}. أكلنا منها ${c(b,'apl')}. كم تفّاحةً [baqia|بقيت]؟`,n:'apl',ask:['عدد التفّاحات التي لم نأكلها','عدد التفّاحات التي أكلناها','عدد كلّ التفّاحات في الأوّل'],s:'part',y:'أكلنا جزءًا من التفّاح، فصار العدد أصغر.'},
+{id:'s1',o:'-',l:1,max:1,t:(a,b)=>`كان في الصندوق ${c(a,'apl')}. أكلنا منها ${c(b,'apl')}. كم تفّاحة [baqia|بقيت]؟`,n:'apl',ask:['عدد التفّاحات التي لم نأكلها','عدد التفّاحات التي أكلناها','عدد كلّ التفّاحات في الأوّل'],s:'part',y:'أكلنا جزءًا من التفّاح، فصار العدد أصغر.'},
 {id:'s2',o:'-',l:1,max:1,t:(a,b)=>`[thaman|ثمن] المحفظة ${c(b,'din')}. أعطت أمّي للبائع ${c(a,'din')}. كم دينارًا [arjaa|أرجع لها] البائع؟`,n:'din',ask:['المال الذي أعاده البائع','ثمن المحفظة','المال الذي أعطته أمّي'],s:'part',y:'البائع يأخذ ثمن المحفظة ويعيد الباقي.'},
-{id:'s3',o:'-',l:2,t:(a,b,g,h,m)=>`قطف ${m} ${c(a,'org')} وقطف أخوه ${c(b,'org')}. ما هو [farq|الفرق] بينهما؟`,n:'org',ask:['كم برتقالةً قطف الأوّل أكثر من الثاني','كم برتقالةً قطفا معًا','كم برتقالةً قطف أخوه'],s:'cmp',y:'الفرق هو ما يزيد به العدد الكبير عن العدد الصغير.'},
-{id:'s4',o:'-',l:2,t:(a,b,g)=>`في القصّة ${c(a,'page')}. قرأت ${g} منها ${c(b,'page')}. كم صفحةً [yalzam|يلزمها] أن تقرأ لتنهي القصّة؟`,n:'page',ask:['عدد الصفحات التي لم تقرأها بعد','عدد الصفحات التي قرأتها','عدد كلّ صفحات القصّة'],s:'part',y:'ننزع الصفحات التي قرأتها من كلّ صفحات القصّة.'},
+{id:'s3',who:'m',o:'-',l:2,t:(a,b,g,h,m)=>`قطف ${m} ${c(a,'org')} وقطف أخوه ${c(b,'org')}. ما هو [farq|الفرق] بينهما؟`,n:'org',ask:(g,h,m)=>[`كم برتقالة قطف ${m} أكثر من أخيه`,'كم برتقالة قطفا معًا','كم برتقالة قطف أخوه'],s:'cmp',y:'الفرق هو ما يزيد به العدد الكبير عن العدد الصغير.'},
+{id:'s4',o:'-',l:2,t:(a,b,g)=>`في القصّة ${c(a,'page')}. قرأت ${g} منها ${c(b,'page')}. كم صفحة [yalzam|يلزمها] أن تقرأ لتنهي القصّة؟`,n:'page',ask:['عدد الصفحات التي لم تقرأها بعد','عدد الصفحات التي قرأتها','عدد كلّ صفحات القصّة'],s:'part',y:'ننزع الصفحات التي قرأتها من كلّ صفحات القصّة.'},
 {id:'s5',o:'-',l:3,t:(a,b,g,h)=>`عند ${g} ${c(a,'st')}، وهذا العدد [yazid|يزيد] عمّا عند ${h} بـ ${c(b,'st')}. كم طابعًا عند ${h}؟`,n:'st',ask:(g,h)=>['عدد طوابع '+h,'عدد طوابع '+g,'عدد طوابعهما معًا'],s:'cmpmin',y:(g,h)=>`${g} عندها أكثر، إذن ${h} عندها أقلّ. كلمة «يزيد» لا تعني دائمًا الجمع.`},
-{id:'s6',o:'-',l:3,t:(a,b,g,h,m)=>`[rabiha|ربح] ${m} ${c(b,'st')} ف[asbaha|أصبح] عنده ${c(a,'st')}. كم طابعًا كان عنده [bidaya|في البداية]؟`,n:'st',ask:['عدد طوابعه قبل أن يربح','عدد طوابعه الآن','عدد الطوابع التي ربحها'],s:'part',y:'لنعود إلى البداية، ننزع ما ربحه.'},
-{id:'m1',o:'×',l:1,t:(a,b)=>`في [kull|كلّ] علبة ${c(a,'pen')}. اشترت المعلّمة ${c(b,'box')}. كم قلمًا اشترت؟`,n:'pen',ask:['عدد الأقلام في كلّ العلب','عدد الأقلام في علبة واحدة','عدد العلب'],s:'mul',y:'نفس العدد يعود في كلّ علبة.'},
-{id:'m2',o:'×',l:1,max:1,t:(a,b,g)=>`[thaman|ثمن] الكرّاس [wahid|الواحد] ${c(a,'din')}. اشترت ${g} ${c(b,'cp')}. كم دينارًا ستدفع؟`,n:'din',ask:['ثمن كلّ الكراريس','ثمن كرّاس واحد','عدد الكراريس'],s:'mul',y:'ندفع نفس الثمن عن كلّ كرّاس.'},
+{id:'s6',who:'m',o:'-',l:3,t:(a,b,g,h,m)=>`[rabiha|ربح] ${m} ${c(b,'st')} ف[asbaha|أصبح] عنده ${c(a,'st')}. كم طابعًا كان عنده [bidaya|في البداية]؟`,n:'st',ask:['عدد طوابعه قبل أن يربح','عدد طوابعه الآن','عدد الطوابع التي ربحها'],s:'part',y:'لنعود إلى البداية، ننزع ما ربحه.'},
+{id:'m1',o:'×',l:1,t:(a,b)=>`اشترت المعلّمة ${c(b,'box')} من الأقلام. في [kull|كلّ] علبة ${c(a,'pen')}. كم قلمًا اشترت المعلّمة؟`,n:'pen',ask:['عدد الأقلام في كلّ العلب','عدد الأقلام في علبة واحدة','عدد العلب'],s:'mul',y:'نفس العدد يعود في كلّ علبة.'},
+{id:'m2',o:'×',l:1,max:1,t:(a,b,g)=>`[thaman|ثمن] الكرّاس [wahid|الواحد] ${c(a,'din')}. اشترت ${g} ${c(b,'cp')}. كم دينارًا ستدفع ${g}؟`,n:'din',ask:['ثمن كلّ الكراريس','ثمن كرّاس واحد','عدد الكراريس'],s:'mul',y:'ندفع نفس الثمن عن كلّ كرّاس.'},
+{id:'m6',o:'×',l:1,t:(a,b)=>`على الطاولة ${c(b,'tray')}. في [kull|كلّ] طبق ${c(a,'apl')}. كم تفّاحة على الطاولة؟`,n:'apl',ask:['عدد كلّ التفّاحات','عدد التفّاحات في طبق واحد','عدد الأطباق'],s:'mul',y:'نفس العدد يعود في كلّ طبق.'},
+{id:'m7',o:'×',l:1,t:(a,b)=>`في القسم ${c(b,'vase')}. في [kull|كلّ] مزهريّة ${c(a,'flw')}. كم زهرة في القسم؟`,n:'flw',ask:['عدد كلّ الزهرات','عدد الزهرات في مزهريّة واحدة','عدد المزهريّات'],s:'mul',y:'نفس العدد يعود في كلّ مزهريّة.'},
 {id:'m3',o:'×',l:2,two:2,t:(a,b,g)=>`عند ${g} ${c(a,'st')}، وعند أختها [diaf|ضعف] هذا العدد. كم طابعًا عند أختها؟`,n:'st',ask:(g)=>['عدد طوابع أختها','عدد طوابع '+g,'عدد طوابعهما معًا'],s:'mul',y:'الضعف هو نفس العدد مرّتين.'},
 {id:'m4',o:'×',l:2,t:(a,b)=>`رتّبنا الكراسي في ${c(b,'row')}. في [kull|كلّ] [saff|صفّ] ${c(a,'chr')}. كم كرسيًّا رتّبنا؟`,n:'chr',ask:['عدد كلّ الكراسي','عدد الكراسي في صفّ واحد','عدد الصفوف'],s:'mul',y:'نفس العدد يعود في كلّ صفّ.'},
 {id:'m5',o:'×',l:3,max:1,t:(a,b)=>`[wazzaa|وزّعت] المعلّمة كراريس على ${c(b,'pup')}، فأخذ [kull|كلّ] تلميذ ${c(a,'cp')}. كم كرّاسًا وزّعت المعلّمة؟`,n:'cp',ask:['عدد كلّ الكراريس التي أعطتها','عدد كراريس تلميذ واحد','عدد التلاميذ'],s:'mul',y:'نعرف ما أخذه كلّ واحد ونبحث عن الكلّ. كلمة «وزّعت» لا تعني دائمًا القسمة.'},
-{id:'d1',o:'÷',l:1,t:(a,b)=>`[wazzaa|وزّعت] أمّي ${c(a,'cn')} على ${c(b,'kid')} [tasawi|بالتساوي]. كم حبّةً أخذ [kull|كلّ] طفل؟`,n:'cn',ask:['نصيب طفل واحد','عدد كلّ حبّات الحلوى','عدد الأطفال'],s:'div',y:'نقسم الكلّ إلى أجزاء متساوية.'},
+{id:'d1',o:'÷',l:1,t:(a,b)=>`[wazzaa|وزّعت] أمّي ${c(a,'cn')} على ${c(b,'kid')} [tasawi|بالتساوي]. كم حبّة أخذ [kull|كلّ] طفل؟`,n:'cn',ask:['نصيب طفل واحد','عدد كلّ حبّات الحلوى','عدد الأطفال'],s:'div',y:'نقسم الكلّ إلى أجزاء متساوية.'},
 {id:'d2',o:'÷',l:1,t:(a,b,g)=>`رتّبت ${g} ${c(a,'bk')} على ${c(b,'shf')}، ووضعت [nafs|نفس العدد] في كلّ رفّ. كم كتابًا في الرفّ [wahid|الواحد]؟`,n:'bk',ask:['عدد الكتب في رفّ واحد','عدد كلّ الكتب','عدد الرفوف'],s:'div',y:'نقسم الكتب على الرفوف، لكلّ رفّ نفس العدد.'},
-{id:'d3',o:'÷',l:2,t:(a,b)=>`عند البائع ${c(a,'egg')}. يضع ${c(b,'egg')} في [kull|كلّ] علبة. كم علبةً [yamla|يملأ]؟`,n:'box',ask:['عدد العلب','عدد البيضات في علبة','عدد كلّ البيضات'],s:'quo',y:'نبحث كم مرّةً نأخذ نفس العدد من الكلّ.'},
+{id:'d3',o:'÷',l:2,t:(a,b)=>`عند البائع ${c(a,'egg')}. يضع ${c(b,'egg')} في [kull|كلّ] علبة. كم علبة [yamla|يملأ]؟`,n:'box',ask:['عدد العلب','عدد البيضات في علبة','عدد كلّ البيضات'],s:'quo',y:'نبحث كم مرّة نأخذ نفس العدد من الكلّ.'},
 {id:'d4',o:'÷',l:2,max:1,two:2,t:(a,b)=>`في الحافلة ${c(a,'pas')}، [nisf|نصفهم] أطفال. كم طفلًا في الحافلة؟`,n:'kid',ask:['عدد الأطفال','عدد كلّ الركّاب','عدد الحافلات'],s:'div',y:'النصف: نقسم العدد إلى جزأين متساويين.'},
 {id:'d5',o:'÷',l:3,two:2,t:(a,b,g,h)=>`عند ${g} ${c(a,'st')}، وهذا العدد هو [diaf|ضعف] ما عند ${h}. كم طابعًا عند ${h}؟`,n:'st',ask:(g,h)=>['عدد طوابع '+h,'عدد طوابع '+g,'عدد طوابعهما معًا'],s:'div',y:(g,h)=>`عدد ${g} هو عدد ${h} مرّتين، إذن ${h} عندها النصف.`},
 {id:'d6',o:'÷',l:3,max:1,t:(a,b)=>`اشترى أبي ${c(b,'cp')} لها نفس الثمن و[dafaa|دفع] ${c(a,'din')}. ما هو [thaman|ثمن] الكرّاس [wahid|الواحد]؟`,n:'din',ask:['ثمن كرّاس واحد','ثمن كلّ الكراريس','عدد الكراريس'],s:'div',y:'نقسم المال المدفوع على عدد الكراريس.'}];
+/* phrase en plus, vraie mais inutile pour répondre : [min, max, texte] */
+const XT={a3:[41,58,x=>`عمر المدير #${x}# سنة.`],m6:[7,12,x=>`رتّبت أمّي الطاولة على الساعة #${x}#.`],m7:[7,10,x=>`يبدأ الدرس على الساعة #${x}#.`],s1:[3,9,x=>`وزن الصندوق فارغًا #${x}# كيلوغرامات.`],s2:[3,6,x=>`في المحفظة #${x}# جيوب.`],m1:[12,18,x=>`طول القلم الواحد #${x}# صنتيمترًا.`],m4:[8,11,x=>`بدأنا العمل على الساعة #${x}#.`],m5:[30,45,x=>`عمر المعلّمة #${x}# سنة.`],d1:[3,7,x=>`اشترت أمّي حلوى لها #${x}# ألوان.`],d3:[7,9,x=>`يفتح البائع دكّانه على الساعة #${x}#.`],d4:[7,11,x=>`انطلقت الحافلة على الساعة #${x}#.`],d6:[48,96,x=>`في كلّ كرّاس #${x}# صفحة.`]};
 /* expressions courtes */
 const E=[['+',1,(a,b)=>`[udif|أضيف] #${b}# إلى #${a}#`],['+',1,(a,b)=>`[majmu|مجموع] #${a}# و #${b}#`],['-',1,(a,b)=>`[atrah|أطرح] #${b}# من #${a}#`],['-',1,(a,b)=>`#${a}# [naqis|ناقص] #${b}#`],['×',1,(a)=>`[diaf|ضعف] #${a}#`,2],['×',1,(a,b)=>`[jida|جداء] #${a}# و #${b}#`],['÷',1,(a)=>`[nisf|نصف] #${a}#`,2],['-',2,(a,b)=>`[farq|الفرق] بين #${a}# و #${b}#`],['×',2,(a,b)=>`#${a}# [mukarrar|مكرّر] #${b}# مرّات`],['×',2,(a)=>`[adaf|ثلاثة أضعاف] #${a}#`,3],['÷',2,(a)=>`[thulth|ثلث] #${a}#`,3],['÷',2,(a)=>`[rubu|ربع] #${a}#`,4],['÷',2,(a,b)=>`[kharij|خارج قسمة] #${a}# على #${b}#`],['+',2,(a,b)=>`عدد [akbar|أكبر] من #${a}# بـ #${b}#`],['-',2,(a,b)=>`عدد [asghar|أصغر] من #${a}# بـ #${b}#`],['-',3,(a,b)=>`العدد الذي إذا [udif|أضفنا] إليه #${b}# وجدنا #${a}#`],['+',3,(a,b)=>`العدد الذي إذا [atrah|طرحنا] منه #${b}# وجدنا #${a}#`],['×',3,(a)=>`العدد الذي [nisf|نصفه] هو #${a}#`,2],['÷',3,(a)=>`العدد الذي [diaf|ضعفه] هو #${a}#`,2]];
 const H=[{'+':(a,b,g)=>`عند ${g} ${c(a,'st')}، وأعطتها أختها ${c(b,'st')}. كم طابعًا أصبح عندها؟`,'-':(a,b,g)=>`كان عند ${g} ${c(a,'st')}، أعطت منها ${c(b,'st')} لأختها. كم طابعًا بقي عندها؟`,'×':(a,b,g)=>`عند ${g} ${c(b,'alb')}، في كلّ ألبوم ${c(a,'st')}. كم طابعًا عندها؟`,'÷':(a,b,g)=>`وزّعت ${g} ${c(a,'st')} على ${c(b,'fr')} بالتساوي. كم طابعًا أخذت كلّ صديقة؟`},
@@ -138,8 +143,8 @@ function make(sk,o,l,used){
  if(sk==='hist'){const [a,b]=near(),g=P(GS),h=P(H),ops=mix([o,...mix(Object.keys(OP).filter(x=>x!==o)).slice(0,l<2?1:2)]);return{sk,o,l,id:'h',a,b,txt:'',ch:ops.map(x=>({o:x,t:h[x](a,b,g)}))}}
  let L=T.filter(t=>t.o===o&&t.l<=l&&!used.has(t.id));if(!L.length)L=T.filter(t=>t.o===o&&t.l<=l);const top=L.filter(t=>t.l===l),t=P(top.length&&Math.random()<.65?top:L);used.add(t.id);
  const [a,b]=nums(o,Math.min(l,t.max||3),t.two),[g,h]=mix(GS),m=P(BS);let txt=t.t(a,b,g,h,m),x=0;
- if(sk==='prob'){do x=R(11,27);while(x===a||x===b);const w=`يوم #${x}# ${P(['مارس','أفريل','أكتوبر'])}`;txt='+-'.includes(o)&&Math.random()<.5?txt.replace('. ',` ${w}. `):w+': '+txt}
- return{sk,o,l,id:t.id,a,b,x,two:t.two||0,txt,n:t.n,s:t.s,y:val(t.y,g,h),ask:val(t.ask,g,h)}}
+ if(sk==='prob'){const X=XT[t.id]||(t.who==='m'?[7,10,(x,g,m)=>`عمر ${m} #${x}# سنوات.`]:[7,10,(x,g)=>`عمر ${g} #${x}# سنوات.`]);do x=R(X[0],X[1]);while(x===a||x===b);txt=X[2](x,g,m)+' '+txt}
+ return{sk,o,l,id:t.id,a,b,x,two:t.two||0,txt,n:t.n,s:t.s,y:val(t.y,g,h),ask:val(t.ask,g,h,m)}}
 /* ---------- stockage: journal ajouté, jamais écrasé ---------- */
 const K='bab-1';let log={},cfg={n:8,lot:15,min:5},online=false;
 {const d=Bab.load();log=d.log;cfg=d.cfg}
@@ -180,7 +185,7 @@ const openGame=()=>Object.values(log).find(r=>r.k==='u'&&r.left>0);
 function games(){const t=tickets(),o=openGame();$('gm').textContent=o?'عندك لعبة لم تكمليها.':t?`عندك ${lots(t)}. كلّ لعبة ${cfg.min||5} دقائق.`:'املئي الباب بالمسامير الذهبيّة لتربحي لعبة.';for(const b of [$('goRace'),$('goQuiz')]){b.textContent=o?'أواصل':'ألعب';b.disabled=!o&&!t;b.style.opacity=!o&&!t?.5:1}}
 for(const [i,u] of [['goRace','/course'],['goQuiz','/quiz']])$(i).onclick=()=>{location.href=u};
 /* ---------- séance ---------- */
-let S=null;try{const s=JSON.parse(localStorage.getItem(K+'-cur')||'null');if(s&&dayKey(s.t)===dayKey(Date.now())&&s.i<s.qs.length)S=s}catch(e){}
+let S=null;try{const s=JSON.parse(localStorage.getItem(K+'-cur')||'null');if(s&&s.v===2&&dayKey(s.t)===dayKey(Date.now())&&s.i<s.qs.length)S=s}catch(e){}
 const keepS=()=>{try{S?localStorage.setItem(K+'-cur',JSON.stringify(S)):localStorage.removeItem(K+'-cur')}catch(e){}};
 function build(){const n=cfg.n,plan={6:['mots','op','op','hist','prob','prob'],8:['mots','mots','op','op','hist','op','prob','prob'],10:['mots','mots','op','op','hist','op','hist','prob','prob','prob']}[n]||['mots','op','op','hist','prob','prob'],w=weak(),used=new Set,cnt={};
  return plan.map(sk=>{const os=Object.keys(OP).map(o=>[o,w[o]/(1+2*(cnt[o]||0))]);let r=Math.random()*os.reduce((s,x)=>s+x[1],0),o='+';for(const x of os){if((r-=x[1])<=0){o=x[0];break}}cnt[o]=(cnt[o]||0)+1;return make(sk,o,level(sk),used)})}
@@ -192,7 +197,7 @@ function sch(q){const B=(v,f=1,k='')=>`<b class="${v==='?'?'q':k}" style="flex:$
  return `<div class="sch">${h}</div>`}
 const stage=$('stage'),fb=$('fb');let Q,err,step,typed,hers,lock;
 const TI={mots:'أيّ كتابة تناسب هذه العبارة؟',op:'أيّ عمليّة نحتاج؟',hist:'أيّ قصّة تناسب هذه العمليّة؟'};
-const ST=['عمّ نبحث؟','ما هي الأعداد التي نحتاجها؟ المسيها ثمّ أكّدي.','أيّ عمليّة نحتاج؟','احسبي النتيجة.'];
+const ST=['عمّ نبحث؟','المسي الأعداد التي نحتاجها للجواب، ثمّ أكّدي.','أيّ عمليّة نحتاج؟','احسبي النتيجة.'];
 function draw(){Q=S.qs[S.i];err=S.err||0;step=S.step||0;typed='';lock=false;hers=S.hers||[];fb.innerHTML='';$('pg').style.width=S.i/S.qs.length*100+'%';$('tk').textContent=S.tok;body()}
 function opt(L,long){return`<div class="opts ${long?'long':''}">${L.map(([k,t])=>`<button data-k="${esc(k)}">${t}</button>`).join('')}</div>`}
 const opsBtn=()=>opt(Object.keys(OP).map(o=>[o,`${OP[o][0]} ${mx(SG[o])}`]));
@@ -205,7 +210,7 @@ function body(){const p=Q.sk==='prob';let h=`<h2>${p?ST[step]:TI[Q.sk]}</h2>`;if
  if(p&&step===0)h+=opt((Q.ao=Q.ao||mix([0,1,2])).map(i=>[i,Q.ask[i]]),1);
  if(p&&step===1)h+=`<p><button class="go" id="okN">أؤكّد</button></p>`;
  if(p&&step===3)h+=`<div class="calc">${ex(Q.a,Q.o,Q.b)} = <span id="ty">&nbsp;</span></div><div class="pad">${[1,2,3,4,5,6,7,8,9,'⌫',0,'✓'].map(k=>`<button data-p="${k}" ${k==='⌫'?'aria-label="محو"':k==='✓'?'aria-label="تأكيد"':''}>${k}</button>`).join('')}</div>`;
- stage.innerHTML=h}
+ stage.innerHTML=h+'<p style="margin-top:22px"><button class="quiet" id="flou" style="font-size:16px">لم أفهم السؤال، أنتقل إلى غيره</button></p>'}
 const tip=(t,g,x='')=>{fb.innerHTML=`<div class="tip ${g?'y':'g'}"><p>${t}</p>${x}</div>`;fb.scrollIntoView({block:'nearest',behavior:'smooth'})};
 const NEXT='<button class="go" id="next">التالي</button>';
 const why=()=>Q.y?`${Q.y}`:`نكتب ${mx(ex(Q.a,Q.o,Q.b))}.`;
@@ -216,7 +221,7 @@ function finish(ok){lock=true;const p=Q.sk==='prob',g=p?(err===0?4:err<=2?3:2):o
  S.tok+=g;S.i++;S.err=0;S.step=0;S.hers=[];$('tk').textContent=S.tok;$('pg').style.width=S.i/S.qs.length*100+'%';save();keepS();
  const r=calc(Q.a,Q.o,Q.b),n=Q.n?c(r,Q.n).replace(/#(\d+)#/,'$1'):'';
  tip(p?`الجواب: <b>${n}</b>. ${why()}`:ok?(err?'أحسنت، وجدتها! ':'ممتاز! ')+why():'الجواب الصحيح: '+mx(ex(Q.a,Q.o,Q.b))+'. '+why(),ok,(!ok&&Q.s?sch(Q):'')+`<div class="row" style="margin-top:10px">${NEXT}${g?`<span class="tok">+${g}</span>`:''}</div>`)}
-function save(end){if(!S.items.length)return;put({id:S.id,k:'s',t:S.t,dur:Math.round((Date.now()-S.t)/1000),end:!!end,tok:S.tok,items:S.items,words:S.words})}
+function save(end){if(!S.items.length&&!S.rep.length)return;put({rep:S.rep,id:S.id,k:'s',t:S.t,dur:Math.round((Date.now()-S.t)/1000),end:!!end,tok:S.tok,items:S.items,words:S.words})}
 function pick(btn,k){if(lock||btn.disabled)return;const p=Q.sk==='prob';
  if(p&&step===0){if(k==='0'){step=S.step=1;keepS();fb.innerHTML='';body()}else{btn.disabled=true;btn.classList.add('no');miss('question : '+Q.ask[k]);tip('أعيدي قراءة الجملة التي فيها علامة الاستفهام «؟».',0)}return}
  if(k===Q.o){btn.classList.add('ok');if(p){step=S.step=3;keepS();fb.innerHTML='';body()}else finish(true);return}
@@ -226,16 +231,18 @@ function pick(btn,k){if(lock||btn.disabled)return;const p=Q.sk==='prob';
 stage.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.w){const g=G[d.w];S.words[d.w]=(S.words[d.w]||0)+1;keepS();$('gl').innerHTML=`<div class="tip"><b>${b.textContent}</b>: ${g[0]} <span dir="ltr" lang="fr">(${g[1]})</span></div>`;return}
  if(b.id==='read'){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(plain(Q.txt));u.voice=voice;u.lang=voice.lang;u.rate=.8;speechSynthesis.speak(u)}catch(x){}return}
+ if(b.id==='flou'){if(lock)return;lock=true;S.rep.push({sk:Q.sk,o:Q.o,l:Q.l,id:Q.id,step,txt:Q.sk==='hist'?ex(Q.a,Q.o,Q.b)+' : '+Q.ch.map(x=>plain(x.t)).join(' / '):plain(Q.txt)});S.i++;S.err=0;S.step=0;S.hers=[];save();keepS();return suite()}
  if(lock)return;if(d.k!==undefined)return pick(b,d.k);
  if(d.n){b.classList.toggle('sel');b.setAttribute('aria-pressed',b.classList.contains('sel'));return}
  if(b.id==='okN'){const sel=[...stage.querySelectorAll('.num.sel')].map(x=>+x.dataset.n).sort((x,y)=>x-y),want=(Q.two?[Q.a]:[Q.a,Q.b]).sort((x,y)=>x-y);
   if(String(sel)===String(want)){step=S.step=2;keepS();fb.innerHTML='';body()}
-  else{miss('nombres : '+(sel.join(', ')||'aucun'));tip(sel.includes(Q.x)?`العدد ${mx(Q.x)} هو تاريخ اليوم. هل نحتاجه لنجيب؟`:Q.two?'نحتاج عددًا واحدًا مكتوبًا بالأرقام. العدد الثاني مخفيّ في كلمة!':'نحتاج عددين لنجيب.',0)}return}
+  else{miss('nombres : '+(sel.join(', ')||'aucun'));tip(sel.includes(Q.x)?`هل يساعدنا العدد ${mx(Q.x)} على الجواب؟ أعيدي قراءة السؤال.`:Q.two?'نحتاج عددًا واحدًا مكتوبًا بالأرقام. العدد الثاني مخفيّ في كلمة!':'نحتاج عددين لنجيب.',0)}return}
  if(d.p){if(d.p==='⌫')typed=typed.slice(0,-1);else if(d.p!=='✓'){if(typed.length<5)typed+=d.p}else if(typed){if(+typed===calc(Q.a,Q.o,Q.b))return finish(true);miss('calcul : '+typed);typed='';tip(err>=3?`النتيجة هي ${mx(calc(Q.a,Q.o,Q.b))}. اكتبيها.`:'اخترت العمليّة الصحيحة. أعيدي الحساب.',0)}$('ty').innerHTML=typed||'&nbsp;'}});
-fb.addEventListener('click',e=>{if(e.target.id!=='next')return;if(S.i<S.qs.length){draw();scrollTo(0,0);return}
+fb.addEventListener('click',e=>{if(e.target.id==='next')suite()});
+const suite=()=>{if(S.i<S.qs.length){draw();scrollTo(0,0);return}
  save(true);const ok=S.items.filter(i=>i.f).length,n=S.items.length,g=S.tok;S=null;keepS();
- $('endT').textContent=ok>=n*.7?'رائع يا {{AR}}!':'أحسنت يا {{AR}}!';$('endP').innerHTML=`ربحت ${mx(g)} من المسامير الذهبيّة. أجبت عن ${mx(ok)} من ${mx(n)} من المرّة الأولى.`;show('end');$('endD').innerHTML=door(studs(),cfg.lot,tickets())});
-$('start').onclick=()=>{if(!S){S={id:'s'+Date.now().toString(36)+R(100,999),t:Date.now(),i:0,qs:build(),tok:0,items:[],words:{}};keepS()}show('play');draw()};
+ $('endT').textContent=n&&ok>=n*.7?'رائع يا {{AR}}!':'أحسنت يا {{AR}}!';$('endP').innerHTML=`ربحت ${mx(g)} من المسامير الذهبيّة. أجبت عن ${mx(ok)} من ${mx(n)} من المرّة الأولى.`;show('end');$('endD').innerHTML=door(studs(),cfg.lot,tickets())};
+$('start').onclick=()=>{if(!S){S={v:2,rep:[],id:'s'+Date.now().toString(36)+R(100,999),t:Date.now(),i:0,qs:build(),tok:0,items:[],words:{}};keepS()}show('play');draw()};
 $('quit').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}if(S&&S.i>=S.qs.length){save(true);S=null;keepS()}show('home')};
 $('back').onclick=()=>show('home');$('toGames').onclick=()=>show('games');$('toParent').onclick=()=>{$('gate').hidden=false;$('pan').hidden=true;$('code').value='';$('gateMsg').textContent='';show('parent')};
 document.querySelectorAll('[data-home]').forEach(b=>b.onclick=()=>{if(cur==='parent')send('POST','/api/leave').catch(()=>{});show('home')});
@@ -249,7 +256,7 @@ function panel(){const I=items(),D=sess(),pc=L=>L.length?Math.round(L.filter(i=>
  $('ops').innerHTML=Object.keys(OP).map(o=>line(OP[o][1],I.filter(i=>i.o===o))).join('');
  const w={};D.forEach(r=>Object.entries(r.words||{}).forEach(([k,n])=>w[k]=(w[k]||0)+n));$('words').textContent=Object.entries(w).filter(([k])=>G[k]).sort((a,b)=>b[1]-a[1]).slice(0,12).map(([k,n])=>`${G[k][1]} (${n})`).join(' · ')||'Aucun pour le moment.';
  const er=I.filter(i=>!i.f).slice(-10).reverse();$('errs').innerHTML=er.map(i=>`<li><p dir="${i.sk==='hist'?'ltr':'rtl'}" lang="ar">${esc(i.txt)}</p><p>Essais faux : <bdi>${esc(i.bad)}</bdi></p><p>Attendu : <b>${esc(i.good)}</b></p></li>`).join('')||'<li>Aucune erreur enregistrée.</li>';
- $('cfgN').value=cfg.n;$('cfgL').value=cfg.lot;$('cfgM').value=cfg.min||5;const t=tickets();$('tick').textContent=`Parties gagnées à utiliser : ${t}. {{FR}} les utilise dans « Jeux ». Tu peux aussi en échanger une contre une autre récompense.`;$('use').disabled=!t}
+ $('reps').innerHTML=D.flatMap(r=>r.rep||[]).slice(-10).reverse().map(x=>`<li><p dir="rtl" lang="ar">${esc(x.txt)}</p><p>${esc(SK[x.sk]||'')}</p></li>`).join('')||'<li>Aucune question signalée.</li>';$('cfgN').value=cfg.n;$('cfgL').value=cfg.lot;$('cfgM').value=cfg.min||5;const t=tickets();$('tick').textContent=`Parties gagnées à utiliser : ${t}. {{FR}} les utilise dans « Jeux ». Tu peux aussi en échanger une contre une autre récompense.`;$('use').disabled=!t}
 const lockd=s=>{if(s===403){$('pan').hidden=true;$('gate').hidden=false;$('gateMsg').textContent='Session parent expirée : retape le code.'}else $('sync').textContent='Non enregistré : vérifie la connexion.'};
 const setc=async()=>{const n={n:+$('cfgN').value,lot:+$('cfgL').value,min:+$('cfgM').value};let st=0;try{st=(await send('PUT','/api/cfg',n)).status}catch(e){}if(st===200){cfg=n;keep()}panel();if(st!==200)lockd(st)};$('cfgN').onchange=setc;$('cfgL').onchange=setc;$('cfgM').onchange=setc;
 $('use').onclick=async()=>{if(!tickets())return;$('use').disabled=true;const u={id:'u'+Date.now().toString(36)+R(100,999),k:'u',t:Date.now(),cost:cfg.lot};let st=0;try{st=(await send('PUT','/api/log/'+u.id,u)).status}catch(e){}if(st===200){log[u.id]=u;keep()}panel();if(st!==200)lockd(st)};

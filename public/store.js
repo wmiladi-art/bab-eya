@@ -2,7 +2,7 @@
 const Bab=(()=>{const K='bab-1',mem={};
 const rd=k=>{try{const v=localStorage.getItem(k);if(v!==null)return JSON.parse(v)}catch(e){}return mem[k]??null},wr=(k,v)=>{mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const load=()=>{const d=rd(K)||{};return {log:d.log||{},cfg:{n:8,lot:15,min:5,...d.cfg}}},store=(log,cfg)=>wr(K,{log,cfg});
-const size=r=>(r.items||[]).length,mark=r=>r.k==='s'?size(r)+':'+(r.end?1:0):(r.left??'-')+':'+(r.score??'-')+':'+(r.game??'-');
+const size=r=>(r.items||[]).length+(r.rep||[]).length,mark=r=>r.k==='s'?size(r)+':'+(r.end?1:0):(r.left??'-')+':'+(r.score??'-')+':'+(r.game??'-');
 const newer=(a,b)=>a.k==='s'?size(a)>size(b)||size(a)===size(b)&&!!a.end&&!b.end:(a.left??0)<(b.left??0)||a.left===b.left&&a.left>0&&a.game!==b.game;
 const bal=log=>Object.values(log).reduce((s,r)=>s+(r.k==='s'?r.tok||0:-(r.cost||0)),0),open=log=>Object.values(log).filter(r=>r.k==='u'&&r.left>0).sort((a,b)=>b.t-a.t)[0];
 const extra=k=>rd(K+'-'+k)||{},setExtra=(k,o)=>wr(K+'-'+k,{...extra(k),...o,d:1});

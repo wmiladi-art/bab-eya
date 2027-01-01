@@ -54,7 +54,7 @@ http.createServer(async(req,res)=>{try{
    await pool.query("insert into docs(id,kind,data) values($1,'u',$2) on conflict(id) do update set data=docs.data||jsonb_build_object('left',excluded.data->'left','score',excluded.data->'score','game',excluded.data->'game'),updated_at=now() where docs.data ? 'game' and (excluded.data->>'left')::int<=(docs.data->>'left')::int",[b.id,{id:b.id,k,t:+b.t||Date.now(),cost:b.cost,game:b.game,left:b.left,score:b.score}]);return json(res,200,{ok:true})}
   if(k==='u'){if(!parent)return json(res,403,{error:'parent'});if(![10,15,20].includes(b.cost))return json(res,400,{error:'valeur'});
    await pool.query("insert into docs(id,kind,data) values($1,'u',$2) on conflict do nothing",[b.id,{id:b.id,k,t:+b.t||Date.now(),cost:b.cost}]);return json(res,200,{ok:true})}
-  if(!Array.isArray(b.items)||b.items.length>12||!Number.isInteger(b.tok)||b.tok<0||b.tok>b.items.length*4)return json(res,400,{error:'format'});
+  if(!Array.isArray(b.items)||b.items.length>12||!Number.isInteger(b.tok)||b.tok<0||b.tok>b.items.length*4||b.rep!==undefined&&(!Array.isArray(b.rep)||b.rep.length>12))return json(res,400,{error:'format'});
   /* une copie plus ancienne ne remplace jamais une séance plus avancée */
   await pool.query("insert into docs(id,kind,data) values($1,'s',$2) on conflict(id) do update set data=excluded.data,updated_at=now() where jsonb_array_length(excluded.data->'items')>=jsonb_array_length(docs.data->'items')",[b.id,b]);return json(res,200,{ok:true})}
  json(res,404,{error:'introuvable'})
