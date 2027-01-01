@@ -42,7 +42,8 @@ bdi.m{direction:ltr;unicode-bidi:isolate;display:inline-block;white-space:nowrap
 .bar0{display:flex;gap:12px;align-items:center;margin-bottom:18px}.prog{flex:1;height:14px;border-radius:9px;background:var(--card);overflow:hidden;border:1px solid var(--line)}.prog i{display:block;height:100%;background:var(--gold);transition:width .3s}
 .tok{font-weight:800;display:flex;align-items:center;gap:6px}.tok::before{content:"";width:22px;height:22px;border-radius:50%;background:var(--gold);box-shadow:inset 0 0 0 4px #e09a00}
 .story{background:var(--card);border-radius:22px;padding:20px 22px;font-size:clamp(22px,3.4vw,28px);line-height:1.9;margin:10px 0 18px}
-.w{display:inline;min-height:0;padding:0 2px;background:none;border-radius:4px;border-bottom:3px dotted var(--pink);color:inherit}
+.w{display:inline;min-height:0;padding:0 2px;background:none;border-radius:4px;border:0;color:inherit;line-height:1.3;text-decoration:underline dotted var(--pink) 3px;text-underline-offset:.22em;text-decoration-skip-ink:none}
+.nw{white-space:nowrap}.slots{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:14px 0}.slot{min-width:110px;min-height:72px;border:3px dashed var(--pink);border-radius:16px;background:var(--bg);color:inherit;font-size:30px;font-weight:800}.slot.full{border-style:solid;border-color:#e09a00;background:var(--gold);color:#0d2b4a}.goal{border-inline-start:6px solid var(--good);padding:4px 12px;margin:0 0 10px}.num.look{outline:4px solid var(--pink);outline-offset:3px}.ph{font-size:20px;font-weight:500;opacity:.65}
 .num{display:inline-block;min-height:0;padding:0 10px;background:var(--bg);border:2px solid var(--line);border-radius:10px;line-height:1.5}.num.sel{background:var(--gold);color:#0d2b4a;border-color:#e09a00}.num.bad{opacity:.4;text-decoration:line-through}
 .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}.opts.long{grid-template-columns:minmax(0,1fr)}.opts button{background:var(--bg);border:3px solid var(--line);font-size:23px;padding:12px;font-weight:700}.opts.long button{text-align:start;font-size:20px;font-weight:500}
 .opts .ok{border-color:var(--good);background:var(--good);color:light-dark(#fff,#0b2036)}.opts .no{opacity:.4;text-decoration:line-through}
@@ -100,6 +101,7 @@ const N={page:['صفحة','صفحة','صفحات'],st:['طابع','طابعًا'
 const c=(n,k)=>{const r=n%100,f=N[k];return '#'+n+'# '+(r>=3&&r<=10?f[2]:r>10?f[1]:f[0])},fine=n=>n>2&&(n%100===0||n%100>2);
 /* mot: [explication simple, français] */
 const G={majmu:['كلّ الأشياء معًا','le total, tout ensemble'],asbaha:['صار الآن','est devenu, maintenant'],ahda:['أعطتها هديّة','lui a offert'],jumli:['عدد الجميع معًا','le nombre total'],anfaqa:['صرف مالًا ليشتري','a dépensé'],baqia:['ما لم يذهب، ما زال موجودًا','il reste'],bidaya:['قبل أن يتغيّر أيّ شيء','au début'],aqall:['عدده أصغر','moins que'],yazid:['عدده أكبر','dépasse, est plus grand que'],arjaa:['أعاد لها جزءًا من المال','lui a rendu'],farq:['كم بين العدد الكبير والعدد الصغير','la différence, l’écart'],yalzam:['ما زالت تحتاج إلى','il lui faut encore'],kull:['واحد ثمّ واحد ثمّ واحد... لهم نفس العدد','chaque'],wahid:['شيء واحد فقط','un seul, l’unité'],thaman:['المال الذي ندفعه لنشتري','le prix'],diaf:['العدد مرّتين','le double'],saff:['أشياء مرتّبة على خطّ واحد','une rangée'],wazzaa:['أعطى جزءًا لكلّ واحد','a distribué, partagé'],tasawi:['كلّ واحد يأخذ نفس العدد','à parts égales'],nafs:['العدد لا يتغيّر من واحد إلى آخر','le même nombre'],yamla:['يضع فيها حتّى لا يبقى مكان','remplit'],nisf:['جزء واحد من جزأين متساويين','la moitié'],thulth:['جزء واحد من ثلاثة أجزاء متساوية','le tiers'],rubu:['جزء واحد من أربعة أجزاء متساوية','le quart'],dafaa:['أعطى المال للبائع','a payé'],udif:['أضع معه عددًا آخر','j’ajoute'],atrah:['أنزع، آخذ منه','j’enlève, je soustrais'],jida:['نتيجة عمليّة الضرب','le produit'],naqis:['ننزع منه','moins'],mukarrar:['نعيده عدّة مرّات','répété'],kharij:['نتيجة عمليّة القسمة','le quotient'],akbar:['فوقه في العدد','plus grand que'],asghar:['تحته في العدد','plus petit que'],adaf:['نعيد العدد 3 مرّات','trois fois le nombre'],rabiha:['أخذ أشياء جديدة','a gagné']};
+const GX={"majmu": "عندي 3 أقلام و4 أقلام. المجموع: 7 أقلام.", "asbaha": "كان عندي 5 كتب، وأخذت كتابين. أصبح عندي 7 كتب.", "ahda": "أهدتها 3 وردات: صار عندها 3 وردات أكثر.", "jumli": "5 بنات و4 أولاد: العدد الجمليّ 9.", "anfaqa": "عندي 10 دنانير وأنفقت 4: خرجت 4 دنانير من محفظتي.", "baqia": "عندي 8 حلويات وأكلت 3. بقيت 5.", "bidaya": "في البداية 8، ثمّ أكلت 3، والآن 5.", "aqall": "5 أقلّ من 8 بـ 3.", "yazid": "8 يزيد عن 5 بـ 3.", "arjaa": "الثمن 7 دنانير وأعطيت 10. أرجع لي البائع 3.", "farq": "الفرق بين 8 و5 هو 3.", "yalzam": "عندي 6 وأريد 10. يلزمني 4.", "kull": "في كلّ علبة 5: العلبة الأولى فيها 5، والثانية فيها 5، والثالثة فيها 5.", "wahid": "ثمن القلم الواحد 2: ندفع 2 عن قلم واحد فقط.", "thaman": "ثمن الكتاب 6 دنانير: نعطي البائع 6 دنانير.", "diaf": "ضعف 5 هو 5 + 5.", "saff": "الكراسي الموضوعة جنبًا إلى جنب هي صفّ.", "wazzaa": "عندي 6 حلويات، أعطيت 3 لسامي و3 لأمل: وزّعت الحلويات.", "tasawi": "6 حلويات لطفلين بالتساوي: 3 لكلّ طفل.", "nafs": "في الرفّ الأوّل 4 كتب، وفي الثاني 4 كتب أيضًا.", "yamla": "العلبة تسع 6 بيضات. نضع 6 بيضات، فتمتلئ.", "nisf": "نصف 10 هو 5، لأنّ 5 + 5 = 10.", "thulth": "ثلث 12 هو 4، لأنّ 4 + 4 + 4 = 12.", "rubu": "ربع 12 هو 3، لأنّ 3 + 3 + 3 + 3 = 12.", "dafaa": "اشتريت كرّاسًا ودفعت 3 دنانير: أعطيت البائع 3 دنانير.", "udif": "أضيف 2 إلى 5، فأجد 7.", "atrah": "أطرح 2 من 5: يبقى 3.", "jida": "جداء 4 و3 هو 4 × 3 = 12.", "naqis": "9 ناقص 2: ننزع 2 من 9، فيبقى 7.", "mukarrar": "5 مكرّر 3 مرّات: 5 + 5 + 5.", "kharij": "خارج قسمة 12 على 3 هو 12 ÷ 3 = 4.", "akbar": "عدد أكبر من 5 بـ 2 هو 7.", "asghar": "عدد أصغر من 5 بـ 2 هو 3.", "adaf": "ثلاثة أضعاف 4 هي 4 + 4 + 4.", "rabiha": "كان عندي 5 وربحت 3: أصبح عندي 8."};
 const OP={'+':['جمع','Addition'],'-':['طرح','Soustraction'],'×':['ضرب','Multiplication'],'÷':['قسمة','Division']},SG={'-':'−','+':'+','×':'×','÷':'÷'},calc=(a,o,b)=>o==='+'?a+b:o==='-'?a-b:o==='×'?a*b:a/b;
 const ex=(a,o,b)=>`${a} ${SG[o]} ${b}`,mx=t=>`<bdi class="m">${t}</bdi>`;
 const GS=['سلمى','مريم','ليلى','أمل'],BS=['أحمد','سامي','يوسف'];
@@ -208,7 +210,7 @@ function build(){const n=cfg.n,plan={6:['mots','op','op','hist','prob','prob'],8
  return plan.map(sk=>{const os=AL(level(sk)).map(o=>[o,w[o]/(1+2*(cnt[o]||0))]);let r=Math.random()*os.reduce((s,x)=>s+x[1],0),o='+';for(const x of os){if((r-=x[1])<=0){o=x[0];break}}cnt[o]=(cnt[o]||0)+1;return make(sk,o,level(sk),used)})}
 let voice=null;const vs=()=>{try{voice=speechSynthesis.getVoices().find(v=>/^ar/i.test(v.lang))||null}catch(e){}};vs();try{speechSynthesis.addEventListener('voiceschanged',vs)}catch(e){}
 const plain=t=>t.replace(/\[\w+\|([^\]]+)\]/g,'$1').replace(/#(\d+)#/g,'$1');
-const rich=(t,tap)=>t.replace(/\[(\w+)\|([^\]]+)\]/g,'<button class="w" data-w="$1">$2</button>').replace(/#(\d+)#/g,tap?'<button class="num" data-n="$1">$1</button>':'<bdi class="m"><b>$1</b></bdi>');
+const rich=(t,tap)=>t.replace(/\[(\w+)\|([^\]]+)\]/g,'<button class="w" data-w="$1">$2</button>').replace(/(^|\s)و#(\d+)#/g,'$1<span class="nw">و#$2#</span>').replace(/#(\d+)#/g,tap?'<button class="num" data-n="$1">$1</button>':'<bdi class="m"><b>$1</b></bdi>');
 function sch(q){const B=(v,f=1,k='')=>`<b class="${v==='?'?'q':k}" style="flex:${f}">${v}</b>`,{a,b,s}=q,r=calc(a,q.o,b),d=x=>`<div>${x}</div>`,f=(x,y)=>Math.max(.22,x/y);
  const h=s==='tot'?d(B('?'))+d(B(a,f(a,a+b))+B(b,f(b,a+b))):s==='part'?d(B(a))+d(B(b,f(b,a))+B('?',f(r,a))):s==='cmp'?d(B(a))+d(B(b,f(b,a))+B('?',f(r,a))):s==='cmpmax'?d(B(a,f(a,r))+B(b,f(b,r)))+d(B('?')):s==='cmpmin'?d(B(a))+d(B('?',f(r,a))+B(b,f(b,a))):s==='mul'?d(B('?'))+d(Array(b).fill(B(a)).join('')):s==='quo'?d(B(a))+d(B(b)+B(b)+B(b)+B('…')+B(b)):d(B(a))+d(Array(b).fill(B('?')).join(''));
  return `<div class="sch">${h}</div>`}
@@ -224,15 +226,16 @@ function demo(){const {a,b}=Q,k=kind(),box=(h,t,w)=>t?`<button class="box todo $
  else if(k==='quo'){const q=a/b;end=dn>=q;h=box(end?'0':pile(a-dn*b),0,'wide')+`<div class="bx">${Array(dn).fill(box(pile(b,'b'),0)).join('')}</div>`+(end?'':`<button class="quiet" data-dm="1">${dn<3?'أملأ علبة بـ '+N(b):'أكمل ملء العلب'}</button>`);say=end?`قسمنا ${N(a)} إلى مجموعات، في كلّ مجموعة ${N(b)}.`:`خذي في كلّ مرّة ${N(b)} من ${N(a)}.`}
  else{end=true;h=sch(Q);say=Q.y||''}
  return `<div class="demo"><p>${say}</p>${h}</div>${end?`<p><button class="go" id="dmOk">${Q.sk==='prob'?'أختار العمليّة من جديد':'أكتب العمليّة من جديد'}</button></p>`:''}`}
-const keys=()=>`<div class="calc" id="eq">&nbsp;</div><div class="pad w4">${[...'789÷456×123-⌫0=+'].map(k=>`<button data-e="${k}" class="${/\d/.test(k)?'':'o'}" ${k==='⌫'?'aria-label="محو"':''}>${SG[k]||k}</button>`).join('')}<button class="k" data-e="✓" aria-label="تأكيد">✓</button></div>`;
-const showEq=()=>{$('eq').innerHTML=typed?esc(typed.replace(/[-+×÷=]/g,k=>' '+(SG[k]||k)+' ')):'&nbsp;'};
+const PH='<span class="ph" style="border:0;min-width:0;direction:rtl">اكتبي هنا. مثال: <bdi dir="ltr">3 + 2 = 5</bdi></span>';
+const keys=()=>`<div class="calc" id="eq">${PH}</div><div class="pad w4">${[...'789÷456×123-⌫0=+'].map(k=>`<button data-e="${k}" class="${/\d/.test(k)?'':'o'}" ${k==='⌫'?'aria-label="محو"':''}>${SG[k]||k}</button>`).join('')}<button class="k" data-e="✓" aria-label="تأكيد">✓</button></div>`;
+const showEq=()=>{$('eq').innerHTML=typed?esc(typed.replace(/[-+×÷=]/g,k=>' '+(SG[k]||k)+' ')):PH};
 const toDemo=()=>{S.dm=true;dn=0;keepS();fb.innerHTML='';body();stage.scrollIntoView({block:'start',behavior:'smooth'})};
 function check(){const u=typed.split('=')[0].split('+');if(Q.o==='×'&&u.length>2&&u.every(x=>+x===+u[0])&&[Q.a,Q.b].includes(+u[0])&&u.length*u[0]===Q.a*Q.b){typed='';showEq();return tip('فكرة صحيحة! نفس العدد يعود عدّة مرّات. اكتبيها الآن بعمليّة أقصر.',1)}
- const m=typed.match(/^(\d+)([-+×÷])(\d+)=(\d+)$/);if(!m)return tip('اكتبي العمليّة كاملة: عدد، ثمّ الرمز، ثمّ عدد، ثمّ = والنتيجة.',0);
+ const m=typed.match(/^(\d+)([-+×÷])(\d+)=(\d+)$/);if(!m)return tip(`العمليّة غير كاملة. نكتب: عدد، ثمّ رمز، ثمّ عدد، ثمّ = ثمّ النتيجة. مثال: ${mx('3 + 2 = 5')}`,0);
  const x=+m[1],o=m[2],y=+m[3],res=+m[4],{a,b}=Q,r=calc(a,Q.o,b),dbl=Q.o==='×'&&b===2&&o==='+'&&x===a&&y===a,same=o===Q.o&&x===a&&y===b||dbl,rev=o===Q.o&&x===b&&y===a;
  const good=same||rev&&'+×'.includes(o),w=m[1]+' '+(SG[o]||o)+' '+m[3]+' = '+m[4];
  if(good&&res===r){if(Q.sk==='op'){step=S.step=1;keepS();fb.innerHTML='';return body()}return finish(true)}
- if(good||rev){S.ce=(S.ce||0)+1;hers.push('calcul : '+w);S.hers=hers;keepS();typed='';showEq();return tip(good?(S.ce>2?`العمليّة صحيحة، ونتيجتها ${mx(r)}. اكتبيها كاملة.`:'العمليّة صحيحة. أعيدي الحساب.'):'الرمز صحيح. انتبهي إلى ترتيب العددين.',0)}
+ if(good||rev){S.ce=(S.ce||0)+1;hers.push('calcul : '+w);S.hers=hers;keepS();typed='';showEq();return tip(good?(S.ce>2?`العمليّة صحيحة، ونتيجتها ${mx(r)}. اكتبيها كاملة.`:'العمليّة صحيحة، لكنّ النتيجة خاطئة.<br>'+how()):'الرمز صحيح، لكنّ ترتيب العددين معكوس. نبدأ بالعدد الكبير.',0)}
  miss(w);if(err>=2)return finish(false);toDemo()}
 /* après une erreur : une question du même genre revient un peu plus tard */
 function twin(){if(!err||Q.sk==='prob'||Q.tw||S.qs.length>=12||S.qs.filter(q=>q.tw).length>=3)return;let q;
@@ -240,11 +243,12 @@ function twin(){if(!err||Q.sk==='prob'||Q.tw||S.qs.length>=12||S.qs.filter(q=>q.
  else q=make(Q.sk,Q.o,Q.l,new Set([Q.id]));
  q.tw=1;S.qs.splice(Math.min(S.i+2,S.qs.length),0,q)}
 const TI={mots:'اكتبي هذه العبارة بالأعداد.',op:'اكتبي العمليّة التي تعطي الجواب.',hist:'أيّ قصّة تناسب هذه العمليّة؟'};
-const ST=['عمّ نبحث؟','المسي الأعداد التي نحتاجها للجواب، ثمّ أكّدي.','أيّ عمليّة نحتاج؟','احسبي النتيجة.'];
+const ST=['عمّ نبحث؟','أيّ أعداد نحتاجها لنجيب؟','أيّ عمليّة نحتاج؟','احسبي النتيجة.'];
 function draw(){Q=S.qs[S.i];err=S.err||0;step=S.step||0;typed='';lock=false;hers=S.hers||[];dn=0;fb.innerHTML='';$('pg').style.width=S.i/S.qs.length*100+'%';$('tk').textContent=S.tok;body()}
 function opt(L,long){return`<div class="opts ${long?'long':''}">${L.map(([k,t])=>`<button data-k="${esc(k)}">${t}</button>`).join('')}</div>`}
 const opsBtn=()=>opt((G2&&Q.l<3?['+','-','×']:Object.keys(OP)).map(o=>[o,`${OP[o][0]} ${mx(SG[o])}`]));
-function body(){const p=Q.sk==='prob';let h=(Q.tw?'<p>سؤال شبيه بسؤال سابق، لنتأكّد أنّك فهمت.</p>':'')+`<h2>${S.dm?'ليس بعد. لنمثّل ما يحدث.':p?ST[step]:Q.sk==='op'&&step===1?`النتيجة ${mx(calc(Q.a,Q.o,Q.b))} صحيحة. ماذا وجدنا؟`:TI[Q.sk]}</h2>`;if(p)h+=`<div class="steps">${ST.map((_,i)=>`<i class="${i<step?'d':i===step?'c':''}"></i>`).join('')}</div>`;
+function body(){const p=Q.sk==='prob';let h=(Q.tw?'<p>سؤال شبيه بسؤال سابق، لنتأكّد أنّك فهمت.</p>':'')+`<h2>${S.dm?'ليس بعد. لنمثّل ما يحدث.':p?ST[step]:Q.sk==='op'&&step===1?`النتيجة ${mx(calc(Q.a,Q.o,Q.b))} صحيحة. ماذا وجدنا؟`:TI[Q.sk]}</h2>`;if(p)h=`<p>المرحلة ${mx(step+1)} من ${mx(4)}</p>`+h+`<div class="steps">${ST.map((_,i)=>`<i class="${i<step?'d':i===step?'c':''}"></i>`).join('')}</div>`;
+ if(p&&step>0)h+=`<p class="goal">نبحث عن: <b>${Q.ask[0]}</b></p>`;
  h+=`<div class="story">${Q.sk==='hist'?mx('<b>'+ex(Q.a,Q.o,Q.b)+'</b>'):rich(Q.txt,p&&step===1)}</div><div id="gl" aria-live="polite"></div>`;
  if(Q.sk!=='hist')h+=`<div class="row">${voice?'<button class="quiet" id="read">أسمع النصّ</button>':''}<span>المسي الكلمة المنقّطة لتعرفي معناها.</span></div>`;
  if(S.dm)h+=demo();
@@ -253,9 +257,21 @@ function body(){const p=Q.sk==='prob';let h=(Q.tw?'<p>سؤال شبيه بسؤا
  if(p&&step===2&&!S.dm)h+=opsBtn();
  if(Q.sk==='hist')h+=opt(Q.ch.map(x=>[x.o,rich(x.t)]),1);
  if(p&&step===0)h+=opt((Q.ao=Q.ao||mix([0,1,2])).map(i=>[i,Q.ask[i]]),1);
- if(p&&step===1)h+=`<p><button class="go" id="okN">أؤكّد</button></p>`;
+ if(p&&step===1)h+=`<p>المسي ${Q.two?'العدد':'العددين'} داخل النصّ، فينزل هنا:</p><div class="slots" id="slots"></div><p><button class="go" id="okN">أؤكّد</button></p>`;
  if(p&&step===3)h+=`<div class="calc">${ex(Q.a,Q.o,Q.b)} = <span id="ty">&nbsp;</span></div><div class="pad">${[1,2,3,4,5,6,7,8,9,'⌫',0,'✓'].map(k=>`<button data-p="${k}" ${k==='⌫'?'aria-label="محو"':k==='✓'?'aria-label="تأكيد"':''}>${k}</button>`).join('')}</div>`;
- stage.innerHTML=h+'<p style="margin-top:22px"><button class="quiet" id="flou" style="font-size:16px">لم أفهم السؤال، أنتقل إلى غيره</button></p>'}
+ stage.innerHTML=h+'<p style="margin-top:22px"><button class="quiet" id="flou" style="font-size:16px">لم أفهم السؤال، أنتقل إلى غيره</button></p>';if(p&&step===1)slots()}
+const want=()=>Q.two?[Q.a]:[Q.a,Q.b],picked=()=>[...stage.querySelectorAll('.num.sel')];
+function slots(){const L=picked();$('slots').innerHTML=want().map((_,i)=>L[i]?`<button class="slot full" data-rm="${L[i].dataset.n}" aria-label="أزيل ${L[i].dataset.n}">${L[i].dataset.n}</button>`:'<span class="slot" style="display:grid;place-items:center">؟</span>').join('<b>و</b>')}
+/* aides : toujours partir de la question et de ses propres mots */
+const phr=()=>Q.txt.split(/(?<=[.؟]) /),asked=()=>`«${rich(phr().at(-1).replace(/\[\w+\|([^\]]+)\]/g,'$1'))}»`,where=n=>{const f=phr().find(t=>t.includes('#'+n+'#'))?.replace(/\.$/,'')||'';return `«${rich(f.replace(/\[\w+\|([^\]]+)\]/g,'$1'))}»`};
+function helpN(sel){const miss=want().filter(n=>!sel.includes(n)),q=`السؤال هو: ${asked()}<br>`;
+ if(!sel.length)return 'لم تختاري أيّ عدد. المسي عددًا داخل النصّ، فينزل في المكان الفارغ.';
+ let t=q;if(Q.x&&sel.includes(Q.x))t+=`العدد ${mx(Q.x)} موجود في الجملة ${where(Q.x)}. هذه الجملة لا تساعدنا على الجواب. المسي ${mx(Q.x)} لتزيليه.<br>`;
+ if(miss.length)t+=err>=2?(miss.length>1&&where(miss[0])===where(miss[1])?`نحتاج العددين ${mx('<b>'+miss[0]+'</b>')} و${mx('<b>'+miss[1]+'</b>')}. هما في الجملة ${where(miss[0])}.`:`نحتاج ${miss.map(n=>`العدد ${mx('<b>'+n+'</b>')}. هو في الجملة ${where(n)}.`).join('<br>ونحتاج ')}`):`ينقص ${miss.length>1?'العددان اللذان نحتاجهما':'عدد'}. ابحثي عن الجمل التي تتكلّم عن الشيء الذي نبحث عنه.`;
+ if(Q.two)t+='<br>نختار عددًا واحدًا فقط، لأنّ العدد الثاني مخفيّ في كلمة: «ضعف» تعني مرّتين، و«نصف» تعني أن نقسم على اثنين.';return t}
+function how(){const {a,b,o}=Q,t=b-b%10,u=b%10;if('+-'.includes(o)){const f=o==='+'?'نضيف':'ننزع';return t&&u?`نحسب على مرحلتين: ${mx(ex(a,o,t)+' = '+calc(a,o,t))}، ثمّ ${f} ${mx(u)}.`:`نبدأ من ${mx(a)} و${f} ${mx(b)}.`}
+ if(o==='×')return b<=10?`العدد ${mx(a)} يعود ${mx(b)} مرّات: ${mx(Array(b).fill(a).join(' + '))}.`:'نعيد نفس العدد.';
+ return `نبحث عن العدد الناقص: ${mx(b+' × ؟ = '+a)}.`}
 const tip=(t,g,x='')=>{fb.innerHTML=`<div class="tip ${g?'y':'g'}"><p>${t}</p>${x}</div>`;fb.scrollIntoView({block:'nearest',behavior:'smooth'})};
 const NEXT='<button class="go" id="next">التالي</button>';
 const why=()=>Q.y?`${Q.y}`:`نكتب ${mx(ex(Q.a,Q.o,Q.b))}.`;
@@ -268,25 +284,26 @@ function finish(ok){lock=true;const p=Q.sk==='prob',g=p?(err===0?4:err<=2?3:2):o
  tip(p?`الجواب: <b>${n}</b>. ${why()}`:ok?(err?'أحسنت، وجدتها! ':'ممتاز! ')+why():'الجواب الصحيح: '+mx(ex(Q.a,Q.o,Q.b))+'. '+why(),ok,(!ok&&Q.s?sch(Q):'')+`<div class="row" style="margin-top:10px">${NEXT}${g?`<span class="tok">+${g}</span>`:''}</div>`)}
 function save(end){if(!S.items.length&&!S.rep.length)return;put({rep:S.rep,id:S.id,k:'s',t:S.t,dur:Math.round((Date.now()-S.t)/1000),end:!!end,tok:S.tok,items:S.items,words:S.words})}
 function pick(btn,k){if(lock||btn.disabled)return;const p=Q.sk==='prob';
- if(p&&step===0){if(k==='0'){step=S.step=1;keepS();fb.innerHTML='';body()}else{btn.disabled=true;btn.classList.add('no');miss('question : '+Q.ask[k]);tip('أعيدي قراءة الجملة التي فيها علامة الاستفهام «؟».',0)}return}
- if(Q.sk==='op'){if(k==='0')return finish(true);btn.disabled=true;btn.classList.add('no');miss('sens du résultat : '+Q.ask[k]);tip('العمليّة صحيحة، لكن أعيدي قراءة السؤال: عمّ نبحث؟',0);return}
+ if(p&&step===0){if(k==='0'){step=S.step=1;keepS();fb.innerHTML='';body()}else{btn.disabled=true;btn.classList.add('no');miss('question : '+Q.ask[k]);tip(`السؤال هو: ${asked()}<br>اخترت «${Q.ask[k]}»، وهذا ليس ما يطلبه السؤال.`,0)}return}
+ if(Q.sk==='op'){if(k==='0')return finish(true);btn.disabled=true;btn.classList.add('no');miss('sens du résultat : '+Q.ask[k]);tip(`العمليّة صحيحة. السؤال هو: ${asked()}<br>إذن العدد ${mx(calc(Q.a,Q.o,Q.b))} ليس «${Q.ask[k]}».`,0);return}
  if(k===Q.o){btn.classList.add('ok');if(p){step=S.step=3;keepS();fb.innerHTML='';body()}else finish(true);return}
  btn.classList.add('no');miss(p?OP[k][1]:'histoire de '+OP[k][1].toLowerCase());
  if(p)return toDemo();
  stage.querySelectorAll('.opts button').forEach(b=>{if(b.dataset.k===Q.o)b.classList.add('ok')});finish(false)}
 stage.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(d.w){const g=G[d.w];S.words[d.w]=(S.words[d.w]||0)+1;keepS();$('gl').innerHTML=`<div class="tip"><b>${b.textContent}</b>: ${g[0]} <span dir="ltr" lang="fr">(${g[1]})</span></div>`;return}
+ if(d.w){const g=G[d.w];S.words[d.w]=(S.words[d.w]||0)+1;keepS();$('gl').innerHTML=`<div class="tip"><b>${b.textContent}</b>: ${g[0]} <span dir="ltr" lang="fr">(${g[1]})</span><br>مثال: ${GX[d.w].replace(/\d+(?: [+×÷=] \d+)+/g,m=>mx(m))}</div>`;return}
  if(b.id==='read'){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(plain(Q.txt));u.voice=voice;u.lang=voice.lang;u.rate=.8;speechSynthesis.speak(u)}catch(x){}return}
  if(b.id==='flou'){if(lock)return;lock=true;S.rep.push({sk:Q.sk,o:Q.o,l:Q.l,id:Q.id,step,txt:Q.sk==='hist'?ex(Q.a,Q.o,Q.b)+' : '+Q.ch.map(x=>plain(x.t)).join(' / '):plain(Q.txt)});S.i++;S.err=0;S.ce=0;S.dm=false;S.step=0;S.hers=[];save();keepS();return suite()}
  if(lock)return;if(d.k!==undefined)return pick(b,d.k);
  if(d.dm){dn=dn>=3&&'div quo'.includes(kind())?Q.a/Q.b:dn+1;body();return}
  if(b.id==='dmOk'){S.dm=false;typed='';keepS();fb.innerHTML='';body();return}
  if(d.e){if(d.e==='✓')return check();if(d.e==='⌫')typed=typed.slice(0,-1);else if(typed.length<32)typed+=d.e;showEq();return}
- if(d.n){b.classList.toggle('sel');b.setAttribute('aria-pressed',b.classList.contains('sel'));return}
- if(b.id==='okN'){const sel=[...stage.querySelectorAll('.num.sel')].map(x=>+x.dataset.n).sort((x,y)=>x-y),want=(Q.two?[Q.a]:[Q.a,Q.b]).sort((x,y)=>x-y);
-  if(String(sel)===String(want)){step=S.step=2;keepS();fb.innerHTML='';body()}
-  else{miss('nombres : '+(sel.join(', ')||'aucun'));tip(sel.includes(Q.x)?`هل يساعدنا العدد ${mx(Q.x)} على الجواب؟ أعيدي قراءة السؤال.`:Q.two?'نحتاج عددًا واحدًا مكتوبًا بالأرقام. العدد الثاني مخفيّ في كلمة!':'نحتاج عددين لنجيب.',0)}return}
- if(d.p){if(d.p==='⌫')typed=typed.slice(0,-1);else if(d.p!=='✓'){if(typed.length<5)typed+=d.p}else if(typed){if(+typed===calc(Q.a,Q.o,Q.b))return finish(true);miss('calcul : '+typed);typed='';tip(err>=3?`النتيجة هي ${mx(calc(Q.a,Q.o,Q.b))}. اكتبيها.`:'اخترت العمليّة الصحيحة. أعيدي الحساب.',0)}$('ty').innerHTML=typed||'&nbsp;'}});
+ if(d.n){if(!b.classList.contains('sel')&&picked().length>=want().length){tip(`الأماكن ممتلئة. المسي عددًا ${want().length>1?'في الأسفل':'اخترته'} لتزيليه، ثمّ اختاري غيره.`,0);return}b.classList.toggle('sel');b.setAttribute('aria-pressed',b.classList.contains('sel'));slots();return}
+ if(d.rm){const x=picked().find(y=>y.dataset.n===d.rm);if(x){x.classList.remove('sel');x.setAttribute('aria-pressed',false)}slots();return}
+ if(b.id==='okN'){const sel=picked().map(x=>+x.dataset.n).sort((x,y)=>x-y);
+  if(String(sel)===String(want().sort((x,y)=>x-y))){step=S.step=2;keepS();fb.innerHTML='';body()}
+  else{miss('nombres : '+(sel.join(', ')||'aucun'));if(err>=3)stage.querySelectorAll('.num').forEach(x=>x.classList.toggle('look',want().includes(+x.dataset.n)));tip(helpN(sel),0)}return}
+ if(d.p){if(d.p==='⌫')typed=typed.slice(0,-1);else if(d.p!=='✓'){if(typed.length<5)typed+=d.p}else if(typed){if(+typed===calc(Q.a,Q.o,Q.b))return finish(true);miss('calcul : '+typed);typed='';S.ce=(S.ce||0)+1;keepS();tip(S.ce>=3?`النتيجة هي ${mx(calc(Q.a,Q.o,Q.b))}. اكتبيها.`:'العمليّة صحيحة، لكنّ النتيجة خاطئة.<br>'+how(),0)}$('ty').innerHTML=typed||'&nbsp;'}});
 fb.addEventListener('click',e=>{if(e.target.id==='next')suite()});
 const suite=()=>{if(S.i<S.qs.length){draw();scrollTo(0,0);return}
  save(true);const ok=S.items.filter(i=>i.f).length,n=S.items.length,g=S.tok;S=null;keepS();
