@@ -70,7 +70,7 @@ bdi.m{direction:ltr;unicode-bidi:isolate;display:inline-block;white-space:nowrap
 </style>
 <main id="parent" class="wrap" lang="fr" dir="ltr" hidden>
  <div class="row" style="justify-content:space-between"><h1>Suivi : {{FR}}</h1><button class="quiet" data-home>Retour</button></div>
- <form id="gate" class="row" style="margin-top:20px"><label for="code">Code parent</label><input id="code" autocomplete="off"><button class="go" style="font-size:18px">Ouvrir</button><span id="gateMsg"></span></form>
+ <form id="gate" class="row" style="margin-top:20px"><label for="code">Code parent</label><input id="code" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false"><button class="go" style="font-size:18px">Ouvrir</button><span id="gateMsg"></span></form>
  <div id="pan" hidden>
   <p id="sync"></p><div class="big" id="big"></div>
   <h2>Par compétence</h2><p>Part de réussite du premier coup, sur les 20 dernières questions.</p><div id="sk"></div>
@@ -240,7 +240,7 @@ $('quit').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}if(S&&S.i>=S.qs.le
 $('back').onclick=()=>show('home');$('toGames').onclick=()=>show('games');$('toParent').onclick=()=>{$('gate').hidden=false;$('pan').hidden=true;$('code').value='';$('gateMsg').textContent='';show('parent')};
 document.querySelectorAll('[data-home]').forEach(b=>b.onclick=()=>{if(cur==='parent')send('POST','/api/leave').catch(()=>{});show('home')});
 /* ---------- parent ---------- */
-$('gate').onsubmit=async e=>{e.preventDefault();$('gateMsg').textContent='…';try{const r=await send('POST','/api/login',{code:$('code').value}),d=await r.json();if(d.role==='parent'){$('gate').hidden=true;$('pan').hidden=false;panel();pull()}else $('gateMsg').textContent=r.status===429?'Trop d’essais, attends un quart d’heure.':'Code incorrect.'}catch(x){$('gateMsg').textContent='Pas de connexion.'}};
+$('gate').onsubmit=async e=>{e.preventDefault();$('gateMsg').textContent='…';const code=$('code').value;$('code').value='';try{const r=await send('POST','/api/login',{code}),d=await r.json();if(d.role==='parent'){$('gate').hidden=true;$('pan').hidden=false;panel();pull()}else $('gateMsg').textContent=r.status===429?'Trop d’essais, attends un quart d’heure.':'Code incorrect.'}catch(x){$('gateMsg').textContent='Pas de connexion.'}};
 function panel(){const I=items(),D=sess(),pc=L=>L.length?Math.round(L.filter(i=>i.f).length/L.length*100):null,wk=D.filter(r=>r.t>Date.now()-7*864e5);
  $('sync').textContent=online?'Résultats synchronisés : visibles aussi depuis ton téléphone.':'Pas encore envoyé : les résultats sont gardés sur cet appareil.';
  $('big').innerHTML=[[wk.length,'séances sur 7 jours'],[I.length,'questions en tout'],[pc(I)===null?'–':pc(I)+' %','réussies du premier coup'],[Math.round(wk.reduce((s,r)=>s+(r.dur||0),0)/60),'minutes sur 7 jours']].map(x=>`<div><b>${x[0]}</b>${x[1]}</div>`).join('');
