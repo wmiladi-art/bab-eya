@@ -52,6 +52,11 @@ bdi.m{direction:ltr;unicode-bidi:isolate;display:inline-block;white-space:nowrap
 .calc{font-size:34px;font-weight:800;text-align:center;direction:ltr}.calc span{display:inline-block;min-width:90px;border-bottom:4px solid var(--blue)}
 .steps{display:flex;gap:6px;margin:6px 0}.steps i{flex:1;height:8px;border-radius:5px;background:var(--line)}.steps .d{background:var(--good)}.steps .c{background:var(--pink)}
 .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.pad.w4{grid-template-columns:repeat(4,minmax(0,84px))}.pad.w4 .k{grid-column:1/-1;background:var(--pink);color:light-dark(#fff,#0b2036);border:0}.pad .o{background:var(--bg);border-color:var(--blue)}
+#eq{min-height:58px;overflow-wrap:anywhere;max-width:420px;margin:8px auto;border:3px solid var(--blue);border-radius:16px;padding:2px 12px}
+.demo{display:grid;gap:14px;border:3px solid var(--line);border-radius:22px;padding:16px;margin:12px 0}.bx{display:flex;flex-wrap:wrap;gap:10px}
+.box{flex:1 1 130px;max-width:210px;min-height:78px;border:3px solid var(--blue);border-radius:14px;background:var(--bg);padding:8px;display:flex;flex-wrap:wrap;gap:4px;align-content:center;justify-content:center;color:inherit;font-size:18px}.box.wide{max-width:none;flex-basis:100%}button.box.todo{border-style:dashed;border-color:var(--pink)}
+.dot{width:13px;height:13px;border-radius:50%;background:var(--blue)}.dot.b{background:var(--pink)}.dot.x{background:none;border:2px dashed var(--line)}.long1{height:30px;border-radius:8px;background:var(--blue)}.long1.b{background:var(--pink)}.long1.x{background:none;border:2px dashed var(--line)}
 </style>
 <main id="play" class="wrap" hidden>
  <div class="bar0"><button class="quiet" id="quit">خروج</button><div class="prog"><i id="pg"></i></div><span class="tok" id="tk">0</span></div>
@@ -76,6 +81,7 @@ bdi.m{direction:ltr;unicode-bidi:isolate;display:inline-block;white-space:nowrap
   <h2>Par compétence</h2><p>Part de réussite du premier coup, sur les 20 dernières questions.</p><div id="sk"></div>
   <h2>Par opération</h2><div id="ops"></div>
   <h2>Mots qu'elle a consultés</h2><p id="words"></p>
+  <h2>Après une erreur</h2><p id="twins"></p>
   <h2>Questions qu'elle n'a pas comprises</h2><ul class="errs" id="reps"></ul>
   <h2>Dernières erreurs</h2><ul class="errs" id="errs"></ul>
   <h2>Réglages</h2>
@@ -128,7 +134,7 @@ const XT={a3:[41,58,x=>`عمر المدير #${x}# سنة.`],m6:[7,12,x=>`رتّ
 const E=[['+',1,(a,b)=>`[udif|أضيف] #${b}# إلى #${a}#`],['+',1,(a,b)=>`[majmu|مجموع] #${a}# و #${b}#`],['-',1,(a,b)=>`[atrah|أطرح] #${b}# من #${a}#`],['-',1,(a,b)=>`#${a}# [naqis|ناقص] #${b}#`],['×',1,(a)=>`[diaf|ضعف] #${a}#`,2],['×',1,(a,b)=>`[jida|جداء] #${a}# و #${b}#`],['÷',1,(a)=>`[nisf|نصف] #${a}#`,2],['-',2,(a,b)=>`[farq|الفرق] بين #${a}# و #${b}#`],['×',2,(a,b)=>`#${a}# [mukarrar|مكرّر] #${b}# مرّات`],['×',2,(a)=>`[adaf|ثلاثة أضعاف] #${a}#`,3],['÷',2,(a)=>`[thulth|ثلث] #${a}#`,3],['÷',2,(a)=>`[rubu|ربع] #${a}#`,4],['÷',2,(a,b)=>`[kharij|خارج قسمة] #${a}# على #${b}#`],['+',2,(a,b)=>`عدد [akbar|أكبر] من #${a}# بـ #${b}#`],['-',2,(a,b)=>`عدد [asghar|أصغر] من #${a}# بـ #${b}#`],['-',3,(a,b)=>`العدد الذي إذا [udif|أضفنا] إليه #${b}# وجدنا #${a}#`],['+',3,(a,b)=>`العدد الذي إذا [atrah|طرحنا] منه #${b}# وجدنا #${a}#`],['×',3,(a)=>`العدد الذي [nisf|نصفه] هو #${a}#`,2],['÷',3,(a)=>`العدد الذي [diaf|ضعفه] هو #${a}#`,2]];
 const H=[{'+':(a,b,g)=>`عند ${g} ${c(a,'st')}، وأعطتها أختها ${c(b,'st')}. كم طابعًا أصبح عندها؟`,'-':(a,b,g)=>`كان عند ${g} ${c(a,'st')}، أعطت منها ${c(b,'st')} لأختها. كم طابعًا بقي عندها؟`,'×':(a,b,g)=>`عند ${g} ${c(b,'alb')}، في كلّ ألبوم ${c(a,'st')}. كم طابعًا عندها؟`,'÷':(a,b,g)=>`وزّعت ${g} ${c(a,'st')} على ${c(b,'fr')} بالتساوي. كم طابعًا أخذت كلّ صديقة؟`},
 {'+':(a,b)=>`في الرفّ الأوّل ${c(a,'bk')} وفي الرفّ الثاني ${c(b,'bk')}. كم كتابًا في الرفّين معًا؟`,'-':(a,b)=>`في المكتبة ${c(a,'bk')}، أخذ التلاميذ منها ${c(b,'bk')}. كم كتابًا بقي فيها؟`,'×':(a,b)=>`في المكتبة ${c(b,'shf')}، في كلّ رفّ ${c(a,'bk')}. كم كتابًا في المكتبة؟`,'÷':(a,b)=>`نرتّب ${c(a,'bk')} على ${c(b,'shf')}، نفس العدد في كلّ رفّ. كم كتابًا في الرفّ الواحد؟`}];
-const SK={mots:"Traduire une expression (« ضعف 12 »)",op:"Choisir l'opération d'une situation",hist:"Retrouver l'histoire d'un calcul",prob:'Résoudre un problème étape par étape'};
+const SK={mots:"Écrire une expression en nombres (« ضعف 12 »)",op:"Écrire l'opération d'une situation",hist:"Retrouver l'histoire d'un calcul",prob:'Résoudre un problème étape par étape'};
 /* ---------- fabrication des questions (données pures) ---------- */
 function nums(o,l,two){for(let k=0;k<400;k++){let a,b;
  if(o==='+'){a=l<2?R(12,60):R(110,480);b=l<2?R(5,30):R(35,240)}
@@ -140,7 +146,7 @@ function near(b0){const b=b0||R(3,9);return[b*R(b<4?5:3,9),b]}
 const val=(f,...x)=>typeof f==='function'?f(...x):f;
 function make(sk,o,l,used){
  if(sk==='mots'){let L=E.map((e,i)=>[e,i]).filter(([e,i])=>e[0]===o&&e[1]<=l&&!used.has('e'+i));if(!L.length)L=E.map((e,i)=>[e,i]).filter(([e])=>e[0]===o&&e[1]<=l);const top=L.filter(([e])=>e[1]===l);const [e,i]=P(top.length&&Math.random()<.65?top:L);used.add('e'+i);const [a,b]=near(e[3]);return{sk,o,l,id:'e'+i,a,b,txt:e[2](a,b)}}
- if(sk==='hist'){const [a,b]=near(),g=P(GS),h=P(H),ops=mix([o,...mix(Object.keys(OP).filter(x=>x!==o)).slice(0,l<2?1:2)]);return{sk,o,l,id:'h',a,b,txt:'',ch:ops.map(x=>({o:x,t:h[x](a,b,g)}))}}
+ if(sk==='hist'){const [a,b]=near(),g=P(GS),h=P(H),ops=mix([o,...mix(Object.keys(OP).filter(x=>x!==o)).slice(0,2)]);return{sk,o,l,id:'h',a,b,txt:'',ch:ops.map(x=>({o:x,t:h[x](a,b,g)}))}}
  let L=T.filter(t=>t.o===o&&t.l<=l&&!used.has(t.id));if(!L.length)L=T.filter(t=>t.o===o&&t.l<=l);const top=L.filter(t=>t.l===l),t=P(top.length&&Math.random()<.65?top:L);used.add(t.id);
  const [a,b]=nums(o,Math.min(l,t.max||3),t.two),[g,h]=mix(GS),m=P(BS);let txt=t.t(a,b,g,h,m),x=0;
  if(sk==='prob'){const X=XT[t.id]||(t.who==='m'?[7,10,(x,g,m)=>`عمر ${m} #${x}# سنوات.`]:[7,10,(x,g)=>`عمر ${g} #${x}# سنوات.`]);do x=R(X[0],X[1]);while(x===a||x===b);txt=X[2](x,g,m)+' '+txt}
@@ -185,7 +191,7 @@ const openGame=()=>Object.values(log).find(r=>r.k==='u'&&r.left>0);
 function games(){const t=tickets(),o=openGame();$('gm').textContent=o?'عندك لعبة لم تكمليها.':t?`عندك ${lots(t)}. كلّ لعبة ${cfg.min||5} دقائق.`:'املئي الباب بالمسامير الذهبيّة لتربحي لعبة.';for(const b of [$('goRace'),$('goQuiz')]){b.textContent=o?'أواصل':'ألعب';b.disabled=!o&&!t;b.style.opacity=!o&&!t?.5:1}}
 for(const [i,u] of [['goRace','/course'],['goQuiz','/quiz']])$(i).onclick=()=>{location.href=u};
 /* ---------- séance ---------- */
-let S=null;try{const s=JSON.parse(localStorage.getItem(K+'-cur')||'null');if(s&&s.v===2&&dayKey(s.t)===dayKey(Date.now())&&s.i<s.qs.length)S=s}catch(e){}
+let S=null;try{const s=JSON.parse(localStorage.getItem(K+'-cur')||'null');if(s&&s.v===3&&dayKey(s.t)===dayKey(Date.now())&&s.i<s.qs.length)S=s}catch(e){}
 const keepS=()=>{try{S?localStorage.setItem(K+'-cur',JSON.stringify(S)):localStorage.removeItem(K+'-cur')}catch(e){}};
 function build(){const n=cfg.n,plan={6:['mots','op','op','hist','prob','prob'],8:['mots','mots','op','op','hist','op','prob','prob'],10:['mots','mots','op','op','hist','op','hist','prob','prob','prob']}[n]||['mots','op','op','hist','prob','prob'],w=weak(),used=new Set,cnt={};
  return plan.map(sk=>{const os=Object.keys(OP).map(o=>[o,w[o]/(1+2*(cnt[o]||0))]);let r=Math.random()*os.reduce((s,x)=>s+x[1],0),o='+';for(const x of os){if((r-=x[1])<=0){o=x[0];break}}cnt[o]=(cnt[o]||0)+1;return make(sk,o,level(sk),used)})}
@@ -195,17 +201,45 @@ const rich=(t,tap)=>t.replace(/\[(\w+)\|([^\]]+)\]/g,'<button class="w" data-w="
 function sch(q){const B=(v,f=1,k='')=>`<b class="${v==='?'?'q':k}" style="flex:${f}">${v}</b>`,{a,b,s}=q,r=calc(a,q.o,b),d=x=>`<div>${x}</div>`,f=(x,y)=>Math.max(.22,x/y);
  const h=s==='tot'?d(B('?'))+d(B(a,f(a,a+b))+B(b,f(b,a+b))):s==='part'?d(B(a))+d(B(b,f(b,a))+B('?',f(r,a))):s==='cmp'?d(B(a))+d(B(b,f(b,a))+B('?',f(r,a))):s==='cmpmax'?d(B(a,f(a,r))+B(b,f(b,r)))+d(B('?')):s==='cmpmin'?d(B(a))+d(B('?',f(r,a))+B(b,f(b,a))):s==='mul'?d(B('?'))+d(Array(b).fill(B(a)).join('')):s==='quo'?d(B(a))+d(B(b)+B(b)+B(b)+B('…')+B(b)):d(B(a))+d(Array(b).fill(B('?')).join(''));
  return `<div class="sch">${h}</div>`}
-const stage=$('stage'),fb=$('fb');let Q,err,step,typed,hers,lock;
-const TI={mots:'أيّ كتابة تناسب هذه العبارة؟',op:'أيّ عمليّة نحتاج؟',hist:'أيّ قصّة تناسب هذه العمليّة؟'};
+const stage=$('stage'),fb=$('fb');let Q,err,step,typed,hers,lock,dn=0;
+/* ---------- refaire l'histoire avec les mains avant de réécrire l'opération ---------- */
+const kind=()=>Q.s||{'+':'tot','-':'part','×':'mul','÷':'div'}[Q.o];
+const pile=(n,k='')=>n>90?`<span class="long1 ${k}" style="width:${Math.round(Math.min(1,n/Math.max(Q.a,Q.b))*48)}%"></span>`:`<span class="dot ${k}"></span>`.repeat(n);
+function demo(){const {a,b}=Q,k=kind(),box=(h,t,w)=>t?`<button class="box todo ${w||''}" data-dm="1">${h}</button>`:`<div class="box ${w||''}">${h}</div>`,N=x=>mx('<b>'+x+'</b>');let h='',end=false,say='';
+ if(k==='tot'){end=dn>=2;h=`<div class="bx">${dn<1?box(N(a),1):''}${dn<2?box(N(b),1):''}</div>${box((dn>0?pile(a):'')+(dn>1?pile(b,'b'):'')||'؟',0,'wide')}`;say=end?'وضعنا العددين معًا، فصار العدد أكبر.':'المسي كلّ عدد لتضعيه في الصندوق الكبير.'}
+ else if(k==='part'){end=dn>=1;h=box(end?pile(a-b)+pile(b,'x'):pile(a),0,'wide')+(end?'':`<button class="quiet" data-dm="1">أنزع ${N(b)}</button>`);say=end?`كان العدد ${N(a)}، ونزعنا منه ${N(b)}. صار العدد أصغر.`:`هذا هو العدد ${N(a)}. انزعي منه ${N(b)}.`}
+ else if(k==='mul'){end=dn>=b;h=`<div class="bx">${Array.from({length:b},(_,i)=>box(i<dn?pile(a):'؟',i>=dn)).join('')}</div>`+(dn?`<p class="calc" style="font-size:24px">${Array(dn).fill(a).join(' + ')}</p>`:'');say=end?`العدد ${N(a)} عاد ${N(b)} مرّات.`.replace(/عاد .*2<.*مرّات/,'عاد مرّتين'):`المسي كلّ صندوق لتضعي فيه ${N(a)}.`}
+ else if(k==='div'){const q=a/b;end=dn>=q;h=box(end?'0':pile(a-dn*b),0,'wide')+`<div class="bx">${Array(b).fill(box(dn?pile(dn,'b'):'؟',0)).join('')}</div>`+(end?'':`<button class="quiet" data-dm="1">${dn<3?'أعطي واحدًا لكلّ صندوق':'أكمل التوزيع'}</button>`);say=end?`قسمنا ${N(a)} على ${N(b)} بالتساوي.`:`وزّعي ${N(a)} على ${N(b)} بالتساوي.`}
+ else if(k==='quo'){const q=a/b;end=dn>=q;h=box(end?'0':pile(a-dn*b),0,'wide')+`<div class="bx">${Array(dn).fill(box(pile(b,'b'),0)).join('')}</div>`+(end?'':`<button class="quiet" data-dm="1">${dn<3?'أملأ علبة بـ '+N(b):'أكمل ملء العلب'}</button>`);say=end?`قسمنا ${N(a)} إلى مجموعات، في كلّ مجموعة ${N(b)}.`:`خذي في كلّ مرّة ${N(b)} من ${N(a)}.`}
+ else{end=true;h=sch(Q);say=Q.y||''}
+ return `<div class="demo"><p>${say}</p>${h}</div>${end?`<p><button class="go" id="dmOk">${Q.sk==='prob'?'أختار العمليّة من جديد':'أكتب العمليّة من جديد'}</button></p>`:''}`}
+const keys=()=>`<div class="calc" id="eq">&nbsp;</div><div class="pad w4">${[...'789÷456×123-⌫0=+'].map(k=>`<button data-e="${k}" class="${/\d/.test(k)?'':'o'}" ${k==='⌫'?'aria-label="محو"':''}>${SG[k]||k}</button>`).join('')}<button class="k" data-e="✓" aria-label="تأكيد">✓</button></div>`;
+const showEq=()=>{$('eq').innerHTML=typed?esc(typed.replace(/[-+×÷=]/g,k=>' '+(SG[k]||k)+' ')):'&nbsp;'};
+const toDemo=()=>{S.dm=true;dn=0;keepS();fb.innerHTML='';body();stage.scrollIntoView({block:'start',behavior:'smooth'})};
+function check(){const u=typed.split('=')[0].split('+');if(Q.o==='×'&&u.length>2&&u.every(x=>+x===+u[0])&&[Q.a,Q.b].includes(+u[0])&&u.length*u[0]===Q.a*Q.b){typed='';showEq();return tip('فكرة صحيحة! نفس العدد يعود عدّة مرّات. اكتبيها الآن بعمليّة أقصر.',1)}
+ const m=typed.match(/^(\d+)([-+×÷])(\d+)=(\d+)$/);if(!m)return tip('اكتبي العمليّة كاملة: عدد، ثمّ الرمز، ثمّ عدد، ثمّ = والنتيجة.',0);
+ const x=+m[1],o=m[2],y=+m[3],res=+m[4],{a,b}=Q,r=calc(a,Q.o,b),dbl=Q.o==='×'&&b===2&&o==='+'&&x===a&&y===a,same=o===Q.o&&x===a&&y===b||dbl,rev=o===Q.o&&x===b&&y===a;
+ const good=same||rev&&'+×'.includes(o),w=m[1]+' '+(SG[o]||o)+' '+m[3]+' = '+m[4];
+ if(good&&res===r){if(Q.sk==='op'){step=S.step=1;keepS();fb.innerHTML='';return body()}return finish(true)}
+ if(good||rev){S.ce=(S.ce||0)+1;hers.push('calcul : '+w);S.hers=hers;keepS();typed='';showEq();return tip(good?(S.ce>2?`العمليّة صحيحة، ونتيجتها ${mx(r)}. اكتبيها كاملة.`:'العمليّة صحيحة. أعيدي الحساب.'):'الرمز صحيح. انتبهي إلى ترتيب العددين.',0)}
+ miss(w);if(err>=2)return finish(false);toDemo()}
+/* après une erreur : une question du même genre revient un peu plus tard */
+function twin(){if(!err||Q.sk==='prob'||Q.tw||S.qs.length>=12||S.qs.filter(q=>q.tw).length>=3)return;let q;
+ if(Q.sk==='mots'){const e=E[+Q.id.slice(1)];let a,b,n=0;do [a,b]=near(e[3]);while(a===Q.a&&n++<20);q={...Q,a,b,txt:e[2](a,b)}}
+ else q=make(Q.sk,Q.o,Q.l,new Set([Q.id]));
+ q.tw=1;S.qs.splice(Math.min(S.i+2,S.qs.length),0,q)}
+const TI={mots:'اكتبي هذه العبارة بالأعداد.',op:'اكتبي العمليّة التي تعطي الجواب.',hist:'أيّ قصّة تناسب هذه العمليّة؟'};
 const ST=['عمّ نبحث؟','المسي الأعداد التي نحتاجها للجواب، ثمّ أكّدي.','أيّ عمليّة نحتاج؟','احسبي النتيجة.'];
-function draw(){Q=S.qs[S.i];err=S.err||0;step=S.step||0;typed='';lock=false;hers=S.hers||[];fb.innerHTML='';$('pg').style.width=S.i/S.qs.length*100+'%';$('tk').textContent=S.tok;body()}
+function draw(){Q=S.qs[S.i];err=S.err||0;step=S.step||0;typed='';lock=false;hers=S.hers||[];dn=0;fb.innerHTML='';$('pg').style.width=S.i/S.qs.length*100+'%';$('tk').textContent=S.tok;body()}
 function opt(L,long){return`<div class="opts ${long?'long':''}">${L.map(([k,t])=>`<button data-k="${esc(k)}">${t}</button>`).join('')}</div>`}
 const opsBtn=()=>opt(Object.keys(OP).map(o=>[o,`${OP[o][0]} ${mx(SG[o])}`]));
-function body(){const p=Q.sk==='prob';let h=`<h2>${p?ST[step]:TI[Q.sk]}</h2>`;if(p)h+=`<div class="steps">${ST.map((_,i)=>`<i class="${i<step?'d':i===step?'c':''}"></i>`).join('')}</div>`;
+function body(){const p=Q.sk==='prob';let h=(Q.tw?'<p>سؤال شبيه بسؤال سابق، لنتأكّد أنّك فهمت.</p>':'')+`<h2>${S.dm?'ليس بعد. لنمثّل ما يحدث.':p?ST[step]:Q.sk==='op'&&step===1?`النتيجة ${mx(calc(Q.a,Q.o,Q.b))} صحيحة. ماذا وجدنا؟`:TI[Q.sk]}</h2>`;if(p)h+=`<div class="steps">${ST.map((_,i)=>`<i class="${i<step?'d':i===step?'c':''}"></i>`).join('')}</div>`;
  h+=`<div class="story">${Q.sk==='hist'?mx('<b>'+ex(Q.a,Q.o,Q.b)+'</b>'):rich(Q.txt,p&&step===1)}</div><div id="gl" aria-live="polite"></div>`;
  if(Q.sk!=='hist')h+=`<div class="row">${voice?'<button class="quiet" id="read">أسمع النصّ</button>':''}<span>المسي الكلمة المنقّطة لتعرفي معناها.</span></div>`;
- if(Q.sk==='mots')h+=opt((Q.or=Q.or||mix(Object.keys(OP))).map(o=>[o,mx(ex(Q.a,o,Q.b))]));
- if(Q.sk==='op'||(p&&step===2))h+=opsBtn();
+ if(S.dm)h+=demo();
+ else if(Q.sk==='mots'||Q.sk==='op'&&step===0)h+=keys();
+ if(Q.sk==='op'&&step===1)h+=opt((Q.ao=Q.ao||mix([0,1,2])).map(i=>[i,Q.ask[i]]),1);
+ if(p&&step===2&&!S.dm)h+=opsBtn();
  if(Q.sk==='hist')h+=opt(Q.ch.map(x=>[x.o,rich(x.t)]),1);
  if(p&&step===0)h+=opt((Q.ao=Q.ao||mix([0,1,2])).map(i=>[i,Q.ask[i]]),1);
  if(p&&step===1)h+=`<p><button class="go" id="okN">أؤكّد</button></p>`;
@@ -215,24 +249,28 @@ const tip=(t,g,x='')=>{fb.innerHTML=`<div class="tip ${g?'y':'g'}"><p>${t}</p>${
 const NEXT='<button class="go" id="next">التالي</button>';
 const why=()=>Q.y?`${Q.y}`:`نكتب ${mx(ex(Q.a,Q.o,Q.b))}.`;
 function miss(what){err++;hers.push(what);S.err=err;S.hers=hers;keepS()}
-function finish(ok){lock=true;const p=Q.sk==='prob',g=p?(err===0?4:err<=2?3:2):ok?(err?1:2):0;
+function finish(ok){lock=true;const p=Q.sk==='prob',g=p?(err===0?4:err<=2?3:2):ok?(err||S.ce?1:2):0;
  const bad=hers.length?hers.join(' · '):'';
- S.items.push({sk:Q.sk,o:Q.o,l:Q.l,id:Q.id,f:err===0,g,txt:Q.sk==='hist'?ex(Q.a,Q.o,Q.b):plain(Q.txt),bad,good:ex(Q.a,Q.o,Q.b)+' = '+calc(Q.a,Q.o,Q.b)});
- S.tok+=g;S.i++;S.err=0;S.step=0;S.hers=[];$('tk').textContent=S.tok;$('pg').style.width=S.i/S.qs.length*100+'%';save();keepS();
+ S.items.push({...(Q.tw?{tw:1}:{}),sk:Q.sk,o:Q.o,l:Q.l,id:Q.id,f:err===0,g,txt:Q.sk==='hist'?ex(Q.a,Q.o,Q.b):plain(Q.txt),bad,good:ex(Q.a,Q.o,Q.b)+' = '+calc(Q.a,Q.o,Q.b)});
+ twin();S.tok+=g;S.i++;S.err=0;S.ce=0;S.dm=false;S.step=0;S.hers=[];$('tk').textContent=S.tok;$('pg').style.width=S.i/S.qs.length*100+'%';save();keepS();
  const r=calc(Q.a,Q.o,Q.b),n=Q.n?c(r,Q.n).replace(/#(\d+)#/,'$1'):'';
  tip(p?`الجواب: <b>${n}</b>. ${why()}`:ok?(err?'أحسنت، وجدتها! ':'ممتاز! ')+why():'الجواب الصحيح: '+mx(ex(Q.a,Q.o,Q.b))+'. '+why(),ok,(!ok&&Q.s?sch(Q):'')+`<div class="row" style="margin-top:10px">${NEXT}${g?`<span class="tok">+${g}</span>`:''}</div>`)}
 function save(end){if(!S.items.length&&!S.rep.length)return;put({rep:S.rep,id:S.id,k:'s',t:S.t,dur:Math.round((Date.now()-S.t)/1000),end:!!end,tok:S.tok,items:S.items,words:S.words})}
 function pick(btn,k){if(lock||btn.disabled)return;const p=Q.sk==='prob';
  if(p&&step===0){if(k==='0'){step=S.step=1;keepS();fb.innerHTML='';body()}else{btn.disabled=true;btn.classList.add('no');miss('question : '+Q.ask[k]);tip('أعيدي قراءة الجملة التي فيها علامة الاستفهام «؟».',0)}return}
+ if(Q.sk==='op'){if(k==='0')return finish(true);btn.disabled=true;btn.classList.add('no');miss('sens du résultat : '+Q.ask[k]);tip('العمليّة صحيحة، لكن أعيدي قراءة السؤال: عمّ نبحث؟',0);return}
  if(k===Q.o){btn.classList.add('ok');if(p){step=S.step=3;keepS();fb.innerHTML='';body()}else finish(true);return}
- btn.disabled=true;btn.classList.add('no');miss(p||Q.sk==='op'?OP[k][1]:Q.sk==='mots'?ex(Q.a,k,Q.b):'histoire de '+OP[k][1].toLowerCase());
- if(!p&&err>=2){stage.querySelectorAll('.opts button').forEach(b=>{if(b.dataset.k===Q.o)b.classList.add('ok')});return finish(false)}
- tip(Q.s?'ليس بعد. انظري إلى الرسم: ماذا نعرف؟ وعن ماذا نبحث <b>؟</b>':'ليس بعد. اقرئي مرّة أخرى: هل يكبر العدد أم يصغر؟ هل يعود نفس العدد؟ هل نقسم بالتساوي؟',0,Q.s?sch(Q):'')}
+ btn.classList.add('no');miss(p?OP[k][1]:'histoire de '+OP[k][1].toLowerCase());
+ if(p)return toDemo();
+ stage.querySelectorAll('.opts button').forEach(b=>{if(b.dataset.k===Q.o)b.classList.add('ok')});finish(false)}
 stage.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.w){const g=G[d.w];S.words[d.w]=(S.words[d.w]||0)+1;keepS();$('gl').innerHTML=`<div class="tip"><b>${b.textContent}</b>: ${g[0]} <span dir="ltr" lang="fr">(${g[1]})</span></div>`;return}
  if(b.id==='read'){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(plain(Q.txt));u.voice=voice;u.lang=voice.lang;u.rate=.8;speechSynthesis.speak(u)}catch(x){}return}
- if(b.id==='flou'){if(lock)return;lock=true;S.rep.push({sk:Q.sk,o:Q.o,l:Q.l,id:Q.id,step,txt:Q.sk==='hist'?ex(Q.a,Q.o,Q.b)+' : '+Q.ch.map(x=>plain(x.t)).join(' / '):plain(Q.txt)});S.i++;S.err=0;S.step=0;S.hers=[];save();keepS();return suite()}
+ if(b.id==='flou'){if(lock)return;lock=true;S.rep.push({sk:Q.sk,o:Q.o,l:Q.l,id:Q.id,step,txt:Q.sk==='hist'?ex(Q.a,Q.o,Q.b)+' : '+Q.ch.map(x=>plain(x.t)).join(' / '):plain(Q.txt)});S.i++;S.err=0;S.ce=0;S.dm=false;S.step=0;S.hers=[];save();keepS();return suite()}
  if(lock)return;if(d.k!==undefined)return pick(b,d.k);
+ if(d.dm){dn=dn>=3&&'div quo'.includes(kind())?Q.a/Q.b:dn+1;body();return}
+ if(b.id==='dmOk'){S.dm=false;typed='';keepS();fb.innerHTML='';body();return}
+ if(d.e){if(d.e==='✓')return check();if(d.e==='⌫')typed=typed.slice(0,-1);else if(typed.length<32)typed+=d.e;showEq();return}
  if(d.n){b.classList.toggle('sel');b.setAttribute('aria-pressed',b.classList.contains('sel'));return}
  if(b.id==='okN'){const sel=[...stage.querySelectorAll('.num.sel')].map(x=>+x.dataset.n).sort((x,y)=>x-y),want=(Q.two?[Q.a]:[Q.a,Q.b]).sort((x,y)=>x-y);
   if(String(sel)===String(want)){step=S.step=2;keepS();fb.innerHTML='';body()}
@@ -242,7 +280,7 @@ fb.addEventListener('click',e=>{if(e.target.id==='next')suite()});
 const suite=()=>{if(S.i<S.qs.length){draw();scrollTo(0,0);return}
  save(true);const ok=S.items.filter(i=>i.f).length,n=S.items.length,g=S.tok;S=null;keepS();
  $('endT').textContent=n&&ok>=n*.7?'رائع يا {{AR}}!':'أحسنت يا {{AR}}!';$('endP').innerHTML=`ربحت ${mx(g)} من المسامير الذهبيّة. أجبت عن ${mx(ok)} من ${mx(n)} من المرّة الأولى.`;show('end');$('endD').innerHTML=door(studs(),cfg.lot,tickets())};
-$('start').onclick=()=>{if(!S){S={v:2,rep:[],id:'s'+Date.now().toString(36)+R(100,999),t:Date.now(),i:0,qs:build(),tok:0,items:[],words:{}};keepS()}show('play');draw()};
+$('start').onclick=()=>{if(!S){S={v:3,rep:[],id:'s'+Date.now().toString(36)+R(100,999),t:Date.now(),i:0,qs:build(),tok:0,items:[],words:{}};keepS()}show('play');draw()};
 $('quit').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}if(S&&S.i>=S.qs.length){save(true);S=null;keepS()}show('home')};
 $('back').onclick=()=>show('home');$('toGames').onclick=()=>show('games');$('toParent').onclick=()=>{$('gate').hidden=false;$('pan').hidden=true;$('code').value='';$('gateMsg').textContent='';show('parent')};
 document.querySelectorAll('[data-home]').forEach(b=>b.onclick=()=>{if(cur==='parent')send('POST','/api/leave').catch(()=>{});show('home')});
@@ -255,6 +293,7 @@ function panel(){const I=items(),D=sess(),pc=L=>L.length?Math.round(L.filter(i=>
  $('sk').innerHTML=Object.keys(SK).map(k=>line(SK[k],I.filter(i=>i.sk===k),' · niv. '+level(k))).join('');
  $('ops').innerHTML=Object.keys(OP).map(o=>line(OP[o][1],I.filter(i=>i.o===o))).join('');
  const w={};D.forEach(r=>Object.entries(r.words||{}).forEach(([k,n])=>w[k]=(w[k]||0)+n));$('words').textContent=Object.entries(w).filter(([k])=>G[k]).sort((a,b)=>b[1]-a[1]).slice(0,12).map(([k,n])=>`${G[k][1]} (${n})`).join(' · ')||'Aucun pour le moment.';
+ const tw=I.filter(i=>i.tw);$('twins').textContent=tw.length?`Une question du même genre est revenue ${tw.length} fois. Réussie du premier coup : ${tw.filter(i=>i.f).length} fois.`:'Une question du même genre revient plus tard dans la séance. Aucune pour le moment.';
  const er=I.filter(i=>!i.f).slice(-10).reverse();$('errs').innerHTML=er.map(i=>`<li><p dir="${i.sk==='hist'?'ltr':'rtl'}" lang="ar">${esc(i.txt)}</p><p>Essais faux : <bdi>${esc(i.bad)}</bdi></p><p>Attendu : <b>${esc(i.good)}</b></p></li>`).join('')||'<li>Aucune erreur enregistrée.</li>';
  $('reps').innerHTML=D.flatMap(r=>r.rep||[]).slice(-10).reverse().map(x=>`<li><p dir="rtl" lang="ar">${esc(x.txt)}</p><p>${esc(SK[x.sk]||'')}</p></li>`).join('')||'<li>Aucune question signalée.</li>';$('cfgN').value=cfg.n;$('cfgL').value=cfg.lot;$('cfgM').value=cfg.min||5;const t=tickets();$('tick').textContent=`Parties gagnées à utiliser : ${t}. {{FR}} les utilise dans « Jeux ». Tu peux aussi en échanger une contre une autre récompense.`;$('use').disabled=!t}
 const lockd=s=>{if(s===403){$('pan').hidden=true;$('gate').hidden=false;$('gateMsg').textContent='Session parent expirée : retape le code.'}else $('sync').textContent='Non enregistré : vérifie la connexion.'};
