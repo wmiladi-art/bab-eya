@@ -4,6 +4,7 @@
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&display=swap">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icon-192.png"><meta name="theme-color" content="#1565b8"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="الباب">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0b2036);--ink:light-dark(#0d2b4a,#f3f8fd);--sky:light-dark(#bfe6f7,#123e66);--blue:#1565b8;--deep:#0c4688;--card:light-dark(#eef7fc,#143253);--line:light-dark(#9cc6de,#3d6a94);--gold:#ffc531;--pink:light-dark(#d2226b,#ff7fb0);--good:light-dark(#0d7a4b,#63dba4)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -35,6 +36,7 @@ bdi.m{direction:ltr;unicode-bidi:isolate;display:inline-block;white-space:nowrap
   <div id="door" role="img"></div>
  </div>
  <div class="foot"><button class="quiet" id="toGames">الألعاب</button><button class="quiet" id="toParent" lang="fr" dir="ltr">Espace parent</button></div>
+ <p id="etat" lang="fr" dir="ltr" style="text-align:center;font-size:15px;padding:0 16px 28px"></p>
 </main>
 <style>
 .bar0{display:flex;gap:12px;align-items:center;margin-bottom:18px}.prog{flex:1;height:14px;border-radius:9px;background:var(--card);overflow:hidden;border:1px solid var(--line)}.prog i{display:block;height:100%;background:var(--gold);transition:width .3s}
@@ -80,6 +82,7 @@ bdi.m{direction:ltr;unicode-bidi:isolate;display:inline-block;white-space:nowrap
   <p style="margin:16px 0 8px" id="tick"></p><button class="quiet" id="use">Utiliser une partie</button>
  </div>
 </main>
+<script src="/store.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),P=a=>a[R(0,a.length-1)],mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -139,14 +142,12 @@ function make(sk,o,l,used){
  return{sk,o,l,id:t.id,a,b,x,two:t.two||0,txt,n:t.n,s:t.s,y:val(t.y,g,h),ask:val(t.ask,g,h)}}
 /* ---------- stockage: journal ajouté, jamais écrasé ---------- */
 const K='bab-1';let log={},cfg={n:8,lot:15,min:5},online=false;
-try{const d=JSON.parse(localStorage.getItem(K)||'{}');log=d.log||{};cfg={...cfg,...d.cfg}}catch(e){}
-const keep=()=>{try{localStorage.setItem(K,JSON.stringify({log,cfg}))}catch(e){}};
+{const d=Bab.load();log=d.log;cfg=d.cfg}
+const keep=()=>Bab.store(log,cfg);
 const send=(m,u,b)=>fetch(u,{method:m,body:b?JSON.stringify(b):undefined});
-const busy={},dirty={};async function push(path,get){if(busy[path]){dirty[path]=1;return}busy[path]=1;try{do{dirty[path]=0;const r=await send('PUT','/api/'+(path==='cfg/main'?'cfg':path),get());online=r.ok;if(r.status===401)location.reload()}while(dirty[path])}catch(e){online=false}busy[path]=0}
-const put=r=>{log[r.id]=r;keep();push('log/'+r.id,()=>log[r.id])};
+const put=r=>{log[r.id]=r;keep();Bab.soon()};
 const size=r=>(r.items||[]).length;
-async function pull(){try{const r=await send('GET','/api/data');if(r.status===401)return location.reload();if(!r.ok)throw 0;const d=await r.json(),far={};online=true;d.log.forEach(v=>{far[v.id]=size(v);if(!log[v.id]||size(v)>size(log[v.id]))log[v.id]=v;if(v.k==='u')log[v.id]=v});if(d.cfg)cfg={...cfg,...d.cfg};keep();await Promise.all(Object.keys(log).filter(id=>log[id].k==='s'&&(far[id]===undefined||far[id]<size(log[id]))).map(id=>push('log/'+id,()=>log[id])));refresh()}catch(e){online=false}}
-addEventListener('online',pull);document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
+const fromStore=()=>{const d=Bab.load();log=d.log;cfg=d.cfg};Bab.on(ok=>{online=ok;fromStore();refresh()});const pull=()=>Bab.sync();
 const sess=()=>Object.values(log).filter(r=>r.k==='s').sort((a,b)=>a.t-b.t),items=()=>sess().flatMap(r=>r.items||[]);
 /* une partie gagnée garde son prix même si le réglage change: chaque utilisation note son coût */
 const toks=()=>sess().reduce((s,r)=>s+(r.tok||0),0)-Object.values(log).filter(r=>r.k==='u').reduce((s,r)=>s+(r.cost||0),0);
@@ -169,14 +170,15 @@ const dayKey=t=>{const d=new Date(t);return d.getFullYear()+'-'+d.getMonth()+'-'
 const done=r=>r.end||size(r)>=5;
 function refresh(){if(cur==='home')home();if(cur==='games')games();if(cur==='parent'&&!$('pan').hidden)panel()}
 const lots=n=>n===1?'لعبة واحدة':n===2?'لعبتان':`${n} ${n<11?'ألعاب':'لعبة'}`;
-function home(){const tk=tickets(),st=studs(),days=new Set(sess().filter(done).map(r=>dayKey(r.t))),now=new Date(),mon=new Date(now.getFullYear(),now.getMonth(),now.getDate()-(now.getDay()+6)%7);
+let pret=false;function etat(){const n=Bab.pending(),d=Bab.last();$('etat').textContent=(n?`À envoyer : ${n}. Allume Internet et garde cette page ouverte une minute.`:d?`Tout est envoyé (${new Date(d).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}).`:'')+(pret?' Prêt sans Internet.':'')}
+function home(){etat();const tk=tickets(),st=studs(),days=new Set(sess().filter(done).map(r=>dayKey(r.t))),now=new Date(),mon=new Date(now.getFullYear(),now.getMonth(),now.getDate()-(now.getDay()+6)%7);
  $('door').innerHTML=door(st,cfg.lot,tk);$('door').onclick=()=>{if(tickets()||openGame())show('games')};$('door').setAttribute('aria-label',`${st} / ${cfg.lot}`);
  $('msg').innerHTML=tk?`الباب مفتوح! عندك ${lots(tk)}.`:`كلّ جواب صحيح يعطيك مسامير ذهبيّة. عندك ${mx(st)} من ${mx(cfg.lot)}، وعندما يمتلئ الباب يُفتح لك.`;
  const td=days.has(dayKey(now));$('start').textContent=S?'أواصل الحصّة':td?'حصّة أخرى':'أبدأ حصّة اليوم';$('wk').textContent=td?'أحسنت، أنهيت حصّة اليوم.':'هذا الأسبوع';
  $('week').innerHTML=['إث','ثل','أر','خم','جم','سب','أح'].map((n,i)=>{const d=new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+i);return`<li class="${days.has(dayKey(d))?'on':''} ${dayKey(d)===dayKey(now)?'now':''}">${n}</li>`}).join('')}
 const openGame=()=>Object.values(log).find(r=>r.k==='u'&&r.left>0);
 function games(){const t=tickets(),o=openGame();$('gm').textContent=o?'عندك لعبة لم تكمليها.':t?`عندك ${lots(t)}. كلّ لعبة ${cfg.min||5} دقائق.`:'املئي الباب بالمسامير الذهبيّة لتربحي لعبة.';for(const b of [$('goRace'),$('goQuiz')]){b.textContent=o?'أواصل':'ألعب';b.disabled=!o&&!t;b.style.opacity=!o&&!t?.5:1}}
-for(const [i,u] of [['goRace','/course'],['goQuiz','/quiz']])$(i).onclick=async()=>{$(i).disabled=true;await pull();if(online)location.href=u;else{$(i).disabled=false;$('gm').textContent='لا يوجد اتّصال. أعيدي المحاولة.'}};
+for(const [i,u] of [['goRace','/course'],['goQuiz','/quiz']])$(i).onclick=()=>{location.href=u};
 /* ---------- séance ---------- */
 let S=null;try{const s=JSON.parse(localStorage.getItem(K+'-cur')||'null');if(s&&dayKey(s.t)===dayKey(Date.now())&&s.i<s.qs.length)S=s}catch(e){}
 const keepS=()=>{try{S?localStorage.setItem(K+'-cur',JSON.stringify(S)):localStorage.removeItem(K+'-cur')}catch(e){}};
@@ -240,7 +242,7 @@ document.querySelectorAll('[data-home]').forEach(b=>b.onclick=()=>{if(cur==='par
 /* ---------- parent ---------- */
 $('gate').onsubmit=async e=>{e.preventDefault();$('gateMsg').textContent='…';try{const r=await send('POST','/api/login',{code:$('code').value}),d=await r.json();if(d.role==='parent'){$('gate').hidden=true;$('pan').hidden=false;panel();pull()}else $('gateMsg').textContent=r.status===429?'Trop d’essais, attends un quart d’heure.':'Code incorrect.'}catch(x){$('gateMsg').textContent='Pas de connexion.'}};
 function panel(){const I=items(),D=sess(),pc=L=>L.length?Math.round(L.filter(i=>i.f).length/L.length*100):null,wk=D.filter(r=>r.t>Date.now()-7*864e5);
- $('sync').textContent=online?'Résultats synchronisés : visibles aussi depuis ton téléphone.':'Pas de connexion : résultats gardés sur cet appareil, envoyés dès que possible.';
+ $('sync').textContent=online?'Résultats synchronisés : visibles aussi depuis ton téléphone.':'Pas encore envoyé : les résultats sont gardés sur cet appareil.';
  $('big').innerHTML=[[wk.length,'séances sur 7 jours'],[I.length,'questions en tout'],[pc(I)===null?'–':pc(I)+' %','réussies du premier coup'],[Math.round(wk.reduce((s,r)=>s+(r.dur||0),0)/60),'minutes sur 7 jours']].map(x=>`<div><b>${x[0]}</b>${x[1]}</div>`).join('');
  const line=(n,L,x)=>{const p=pc(L.slice(-20));return`<div class="lv"><span>${n}</span><div><i style="width:${p||0}%"></i></div><b>${p===null?'à venir':p+' %'}${x||''}</b></div>`};
  $('sk').innerHTML=Object.keys(SK).map(k=>line(SK[k],I.filter(i=>i.sk===k),' · niv. '+level(k))).join('');
@@ -252,5 +254,6 @@ const lockd=s=>{if(s===403){$('pan').hidden=true;$('gate').hidden=false;$('gateM
 const setc=async()=>{const n={n:+$('cfgN').value,lot:+$('cfgL').value,min:+$('cfgM').value};let st=0;try{st=(await send('PUT','/api/cfg',n)).status}catch(e){}if(st===200){cfg=n;keep()}panel();if(st!==200)lockd(st)};$('cfgN').onchange=setc;$('cfgL').onchange=setc;$('cfgM').onchange=setc;
 $('use').onclick=async()=>{if(!tickets())return;$('use').disabled=true;const u={id:'u'+Date.now().toString(36)+R(100,999),k:'u',t:Date.now(),cost:cfg.lot};let st=0;try{st=(await send('PUT','/api/log/'+u.id,u)).status}catch(e){}if(st===200){log[u.id]=u;keep()}panel();if(st!==200)lockd(st)};
 show(location.hash==='#games'?'games':'home');pull();
+if('serviceWorker' in navigator){navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&'pret' in e.data){pret=e.data.pret;etat()}});navigator.serviceWorker.register('/sw.js').then(()=>navigator.serviceWorker.ready).then(r=>r.active.postMessage('pret')).catch(()=>{});try{navigator.storage?.persist?.()}catch(e){}}
 }
 </script></body></html>

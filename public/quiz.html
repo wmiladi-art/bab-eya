@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>مسابقة الأبطال</title><meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&display=swap">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icon-192.png"><meta name="theme-color" content="#1565b8"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="الباب">
 <style>
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}html,body{height:100%;margin:0}
 body{background:#1b2f6e;color:#0d2047;font:500 20px/1.5 "Baloo Bhaijaan 2",Tahoma,sans-serif;overflow-x:hidden;-webkit-user-select:none;user-select:none}
@@ -41,6 +42,7 @@ button{font:inherit;color:inherit;border:0;border-radius:18px;min-height:52px;pa
 <div id="fl" aria-hidden="true"></div><div class="sheet" id="intro"><div class="box"><h1>مسابقة الأبطال</h1><div id="mk"><div id="pv"></div><div><p>لون البدلة</p><div class="pick" id="p0"></div><p>الشعر</p><div class="pick" id="p1"></div><p>البشرة</p><div class="pick" id="p2"></div><p>القوّة</p><div class="pick em" id="p3"></div></div></div><p>خمّني الجواب من الصور. كلّ جواب صحيح يضرب الوحش!</p><button class="go2" id="play" disabled>ألعب</button><p id="im" role="alert"></p><a href="/#games" id="bk">رجوع</a></div></div>
 <div class="sheet" id="pause" hidden><div class="box"><h1>استراحة</h1><p>الوقت متوقّف.</p><button class="go2" id="res">أواصل</button><a href="/#games" id="bk2">أخرج وأكمل لاحقًا</a></div></div>
 <div class="sheet" id="over" hidden><div class="box"><h1 id="ot"></h1><div class="pts" id="os"></div><p id="ob"></p><p id="wt" hidden>كلمات تتذكّرينها للمرّة القادمة:</p><div id="ws"></div><a class="go2" id="fin" style="border-radius:18px;padding:10px;text-decoration:none" href="/">إلى الباب</a></div></div>
+<script src="/store.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]]}return a},TEST=!!window.ESSAI;
@@ -94,8 +96,7 @@ function next(){const kind=['b','b','e','b','o'][S.n%5];let L=ALL.filter(x=>x.k=
  let w;if(x.k==='b'){const no=NOT.filter(p=>p.includes(x.a)).flat();w=mix(B[x.q].map(y=>y[1]).filter(y=>y!==x.a&&!no.includes(y))).slice(0,3)}else w=seg(x.w);return {...x,op:mix([x.a,...w])}}
 /* ---------- partie ---------- */
 const S={run:false,left:300,pts:0,combo:0,n:0,ok:0,vil:0,hp:5,miss:[],q:null,t:0,max:15,lock:0};let play=null,sent=0;
-const post=(u,b,keep)=>fetch(u,{method:'POST',body:JSON.stringify(b||{}),keepalive:!!keep});
-const report=k=>{if(!play||TEST)return Promise.resolve();sent=S.left;return post('/api/play/'+play.id,{left:Math.max(0,Math.ceil(S.left)),score:S.pts},k).catch(()=>{})};
+const report=k=>{if(!play||TEST)return;sent=S.left;Bab.save(play.id,S.left,S.pts)};
 const mm=s=>{s=Math.max(0,Math.ceil(s));return (s/60|0)+':'+String(s%60).padStart(2,'0')},mult=()=>Math.min(3,1+Math.floor(S.combo/3));
 const anim=(e,c)=>{e.classList.remove('hit','laugh','leap','gone','go');void e.offsetWidth;e.classList.add(c)};
 const dV=m=>$('vil').innerHTML=vilSvg(S.vil,m),dH=m=>$('hero').innerHTML=heroSvg(hero,m);
@@ -107,18 +108,18 @@ function answer(b,t){if(S.lock||!S.run)return;S.lock=1;const x=S.q,ok=t===x.a;[.
  else{S.combo=0;if(S.miss.length<6)S.miss.push(x);$('fb').textContent=(t===null?'انتهى الوقت! ':'')+'الجواب: '+x.a;dV('laugh');dH('ko');anim($('vil'),'laugh');beep(220,.25,.07);beep(175,.3,.07,.15);S.wait=3.6}
  if(x.k==='b')say(x.a);hud()}
 let last=0,ht='';function loop(n){const d=Math.min(.1,(n-last)/1000||0);last=n;if(S.run){S.left-=d;if(ht!==(ht=mm(S.left)))$('tm').textContent=ht;if(S.lock){S.wait-=d;if(S.wait<=0){if(S.hp<=0){S.vil++;S.hp=5}if(S.left>0)ask()}}else{S.t-=d;const k=Math.max(0,S.t/S.max),i=$('tb').firstChild;i.style.transform=`scaleX(${k})`;i.style.background=k>.5?'#1f9d63':k>.25?'#f0a51d':'#e8432d';if(S.t<=0)answer(null,null)}if(S.left<=0)end();else if(sent-S.left>=10)report()}requestAnimationFrame(loop)}
-const stop=()=>{if(!S.run)return;S.run=false;$('pause').hidden=false;try{speechSynthesis.cancel()}catch(e){}report(true)};
-async function end(){S.run=false;S.left=0;const rec=S.pts>best;$('ot').textContent=rec?'رقم قياسيّ جديد!':'أحسنت يا بطلة!';$('os').textContent=S.pts;$('ob').textContent=`أجوبة صحيحة: ${S.ok}. وحوش مهزومة: ${S.vil}.`+(rec?'':` أفضل نتيجة: ${best}.`);const M=S.miss.filter(x=>x.k==='b');$('wt').hidden=!M.length;M.forEach(x=>{const d=document.createElement('div'),s=document.createElement('span');s.className='em';s.textContent=x.c;d.append(s,x.a);$('ws').append(d)});$('over').hidden=false;if(TEST)return;for(let i=0;i<4;i++){try{const r=await post('/api/play/'+play.id,{left:0,score:S.pts});if(r.ok)break}catch(e){}await new Promise(r=>setTimeout(r,3000))}}
+const stop=()=>{if(!S.run)return;S.run=false;$('pause').hidden=false;try{speechSynthesis.cancel()}catch(e){}report();Bab.soon()};
+function end(){S.run=false;S.left=0;const rec=S.pts>best;$('ot').textContent=rec?'رقم قياسيّ جديد!':'أحسنت يا بطلة!';$('os').textContent=S.pts;$('ob').textContent=`أجوبة صحيحة: ${S.ok}. وحوش مهزومة: ${S.vil}.`+(rec?'':` أفضل نتيجة: ${best}.`);const M=S.miss.filter(x=>x.k==='b');$('wt').hidden=!M.length;M.forEach(x=>{const d=document.createElement('div'),s=document.createElement('span');s.className='em';s.textContent=x.c;d.append(s,x.a);$('ws').append(d)});$('over').hidden=false;if(TEST)return;Bab.save(play.id,0,S.pts);Bab.sync()}
 $('pz').onclick=stop;$('res').onclick=()=>{$('pause').hidden=true;S.run=true};document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});addEventListener('pagehide',()=>{if(S.run)report(true)});
 /* ---------- création du héros ---------- */
 const NM=['لون','شعر','بشرة','قوّة'],PK=[SU.map(s=>s[0]),HA,SK,PW];
 const paint=()=>{$('pv').innerHTML=heroSvg(hero);PK.forEach((L,i)=>{$('p'+i).innerHTML=L.map((c,j)=>`<button type="button" data-j="${j}" class="${hero[i]===j?'on':''}" aria-pressed="${hero[i]===j}" aria-label="${NM[i]} ${j+1}" ${i<3?`style="background:${c}"`:''}>${i<3?'':c}</button>`).join('')})};
 PK.forEach((_,i)=>$('p'+i).onclick=e=>{const j=e.target.closest('button')?.dataset.j;if(j!==undefined){hero[i]=+j;paint();dH()}});
 const begin=()=>{$('intro').hidden=true;S.run=true;ask()};
-$('play').onclick=async()=>{const b=$('play');b.disabled=true;$('im').textContent='';try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}if(TEST){play={id:'essai'};sent=300;return begin()}
- try{await fetch('/api/hero',{method:'PUT',body:JSON.stringify({look:hero})});const r=await post('/api/play',{game:'quiz'});if(r.status===401)return location.href='/';if(r.status===402){$('im').textContent='تحتاجين إلى لعبة مربوحة. أكملي حصّة لتفتحي الباب.';b.disabled=false;return}if(!r.ok)throw 0;play=await r.json();S.pts=play.score||0;S.left=sent=play.left;begin()}catch(e){$('im').textContent='لا يوجد اتّصال. أعيدي المحاولة.';b.disabled=false}};
+$('play').onclick=()=>{const b=$('play');b.disabled=true;$('im').textContent='';try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}if(TEST){play={id:'essai'};sent=300;return begin()}
+ Bab.setExtra('hero',{look:hero});best=Bab.extra('hero').best||0;play=Bab.start('quiz');if(!play){$('im').textContent='تحتاجين إلى لعبة مربوحة. أكملي حصّة لتفتحي الباب.';b.disabled=false;return}S.pts=play.score||0;S.left=sent=play.left;begin()};
 if(TEST){$('play').disabled=false;$('im').lang='fr';$('im').dir='ltr';$('im').textContent='Mode test : aucun jeton utilisé, rien n’est enregistré.';$('te').hidden=false;$('te').onclick=()=>{if(S.run)S.left=0};$('bk').href=$('bk2').href='/essai';$('fin').href='/essai/quiz';$('fin').textContent='Rejouer'}
-else(async()=>{try{const r=await fetch('/api/data');if(r.status===401)return location.href='/';const d=await r.json();if(Array.isArray(d.hero?.look))hero=d.hero.look.slice(0,4);best=d.hero?.best||0;if(d.log.some(u=>u.k==='u'&&u.left>0))$('play').textContent='أواصل';$('play').disabled=false}catch(e){$('im').textContent='لا يوجد اتّصال.'}paint();dH()})();
+else{let touched=false;$('mk').addEventListener('click',()=>{touched=true},true);const init=()=>{if($('intro').hidden)return;const h=Bab.extra('hero');best=h.best||0;if(Array.isArray(h.look)&&!touched)hero=h.look.slice(0,4);$('play').textContent=Bab.open(Bab.load().log)?'أواصل':'ألعب';$('play').disabled=false;paint();dH()};init();Bab.on(init);Bab.sync()}
 paint();dH();dV();hud();requestAnimationFrame(loop);
 /*TEST*/
 }
