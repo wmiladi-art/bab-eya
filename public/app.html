@@ -159,7 +159,7 @@ function near(b0,o,l){if(G2&&o)return nums2(o,l,b0);if(G2){const b=R(3,5);return
 const val=(f,...x)=>typeof f==='function'?f(...x):f;
 function make(sk,o,l,used){
  if(sk==='mots'){let L=E.map((e,i)=>[e,i]).filter(([e,i])=>e[0]===o&&e[1]<=l&&!used.has('e'+i));if(!L.length)L=E.map((e,i)=>[e,i]).filter(([e])=>e[0]===o&&e[1]<=l);const top=L.filter(([e])=>e[1]===l);const [e,i]=P(top.length&&Math.random()<.65?top:L);used.add('e'+i);const [a,b]=near(e[3],o,l);return{sk,o,l,id:'e'+i,a,b,txt:e[2](a,b)}}
- if(sk==='hist'){const [a,b]=near(),g=P(GS),h=P(H),ops=mix([o,...mix(Object.keys(OP).filter(x=>x!==o)).slice(0,2)]);return{sk,o,l,id:'h',a,b,txt:'',ch:ops.map(x=>({o:x,t:h[x](a,b,g)}))}}
+ if(sk==='hist'){const [a,b]=near(),g=P(GS),hi=R(0,H.length-1),h=H[hi],ops=mix([o,...mix(Object.keys(OP).filter(x=>x!==o)).slice(0,2)]);return{sk,o,l,id:'h',hi,a,b,txt:'',ch:ops.map(x=>({o:x,t:h[x](a,b,g)}))}}
  let L=T.filter(t=>t.o===o&&t.l<=l&&!used.has(t.id));if(!L.length)L=T.filter(t=>t.o===o&&t.l<=l);const top=L.filter(t=>t.l===l),t=P(top.length&&Math.random()<.65?top:L);used.add(t.id);
  const [a,b]=nums(o,Math.min(l,t.max||3),t.two),[g,h]=mix(GS),m=P(BS);let txt=t.t(a,b,g,h,m),x=0;
  if(sk==='prob'&&!(G2&&l<2)){const X=XT[t.id]||(t.who==='m'?[7,10,(x,g,m)=>`عمر ${m} #${x}# سنوات.`]:[7,10,(x,g)=>`عمر ${g} #${x}# سنوات.`]);do x=R(X[0],X[1]);while(x===a||x===b);txt=X[2](x,g,m)+' '+txt}
@@ -259,7 +259,7 @@ function body(){const p=Q.sk==='prob';let h=(Q.tw?'<p>سؤال شبيه بسؤا
  if(p&&step===0)h+=opt((Q.ao=Q.ao||mix([0,1,2])).map(i=>[i,Q.ask[i]]),1);
  if(p&&step===1)h+=`<p>المسي ${Q.two?'العدد':'العددين'} داخل النصّ، فينزل هنا:</p><div class="slots" id="slots"></div><p><button class="go" id="okN">أؤكّد</button></p>`;
  if(p&&step===3)h+=`<div class="calc">${ex(Q.a,Q.o,Q.b)} = <span id="ty">&nbsp;</span></div><div class="pad">${[1,2,3,4,5,6,7,8,9,'⌫',0,'✓'].map(k=>`<button data-p="${k}" ${k==='⌫'?'aria-label="محو"':k==='✓'?'aria-label="تأكيد"':''}>${k}</button>`).join('')}</div>`;
- stage.innerHTML=h+'<p style="margin-top:22px"><button class="quiet" id="flou" style="font-size:16px">لم أفهم السؤال، أنتقل إلى غيره</button></p>';if(p&&step===1)slots()}
+ stage.innerHTML=h+'<p style="margin-top:22px"><button class="quiet" id="flou" style="font-size:16px">لم أفهم السؤال، أنتقل إلى غيره</button></p>'+`<p id="ref" style="font-size:16px;margin-top:10px">رمز السؤال: <bdi dir="ltr"><b>${ref(Q,step)}</b></bdi></p>`;if(p&&step===1)slots()}
 const want=()=>Q.two?[Q.a]:[Q.a,Q.b],picked=()=>[...stage.querySelectorAll('.num.sel')];
 function slots(){const L=picked();$('slots').innerHTML=want().map((_,i)=>L[i]?`<button class="slot full" data-rm="${L[i].dataset.n}" aria-label="أزيل ${L[i].dataset.n}">${L[i].dataset.n}</button>`:'<span class="slot" style="display:grid;place-items:center">؟</span>').join('<b>و</b>')}
 /* aides : toujours partir de la question et de ses propres mots */
@@ -272,13 +272,15 @@ function helpN(sel){const miss=want().filter(n=>!sel.includes(n)),q=`السؤا�
 function how(){const {a,b,o}=Q,t=b-b%10,u=b%10;if('+-'.includes(o)){const f=o==='+'?'نضيف':'ننزع';return t&&u?`نحسب على مرحلتين: ${mx(ex(a,o,t)+' = '+calc(a,o,t))}، ثمّ ${f} ${mx(u)}.`:`نبدأ من ${mx(a)} و${f} ${mx(b)}.`}
  if(o==='×')return b<=10?`العدد ${mx(a)} يعود ${mx(b)} مرّات: ${mx(Array(b).fill(a).join(' + '))}.`:'نعيد نفس العدد.';
  return `نبحث عن العدد الناقص: ${mx(b+' × ؟ = '+a)}.`}
+/* code court d'une question : type + modèle - nombres - étape. Suffit pour la retrouver (voir README). */
+const ref=(q,st)=>({mots:'E',op:'S',hist:'H',prob:'P'})[q.sk]+(q.sk==='hist'?(q.hi===undefined?'':q.hi+1)+{'+':'A','-':'S','×':'M','÷':'D'}[q.o]:q.id.toUpperCase())+'-'+q.a+'-'+q.b+(q.x?'-'+q.x:'')+(st!==undefined&&(q.sk==='prob'||q.sk==='op'&&st)?'/'+(st+1):'');
 const tip=(t,g,x='')=>{fb.innerHTML=`<div class="tip ${g?'y':'g'}"><p>${t}</p>${x}</div>`;fb.scrollIntoView({block:'nearest',behavior:'smooth'})};
 const NEXT='<button class="go" id="next">التالي</button>';
 const why=()=>Q.y?`${Q.y}`:`نكتب ${mx(ex(Q.a,Q.o,Q.b))}.`;
 function miss(what){err++;hers.push(what);S.err=err;S.hers=hers;keepS()}
 function finish(ok){lock=true;const p=Q.sk==='prob',g=p?(err===0?4:err<=2?3:2):ok?(err||S.ce?1:2):0;
  const bad=hers.length?hers.join(' · '):'';
- S.items.push({...(Q.tw?{tw:1}:{}),sk:Q.sk,o:Q.o,l:Q.l,id:Q.id,f:err===0,g,txt:Q.sk==='hist'?ex(Q.a,Q.o,Q.b):plain(Q.txt),bad,good:ex(Q.a,Q.o,Q.b)+' = '+calc(Q.a,Q.o,Q.b)});
+ S.items.push({...(Q.tw?{tw:1}:{}),ref:ref(Q),sk:Q.sk,o:Q.o,l:Q.l,id:Q.id,f:err===0,g,txt:Q.sk==='hist'?ex(Q.a,Q.o,Q.b):plain(Q.txt),bad,good:ex(Q.a,Q.o,Q.b)+' = '+calc(Q.a,Q.o,Q.b)});
  twin();S.tok+=g;S.i++;S.err=0;S.ce=0;S.dm=false;S.step=0;S.hers=[];$('tk').textContent=S.tok;$('pg').style.width=S.i/S.qs.length*100+'%';save();keepS();
  const r=calc(Q.a,Q.o,Q.b),n=Q.n?c(r,Q.n).replace(/#(\d+)#/,'$1'):'';
  tip(p?`الجواب: <b>${n}</b>. ${why()}`:ok?(err?'أحسنت، وجدتها! ':'ممتاز! ')+why():'الجواب الصحيح: '+mx(ex(Q.a,Q.o,Q.b))+'. '+why(),ok,(!ok&&Q.s?sch(Q):'')+`<div class="row" style="margin-top:10px">${NEXT}${g?`<span class="tok">+${g}</span>`:''}</div>`)}
@@ -293,7 +295,7 @@ function pick(btn,k){if(lock||btn.disabled)return;const p=Q.sk==='prob';
 stage.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.w){const g=G[d.w];S.words[d.w]=(S.words[d.w]||0)+1;keepS();$('gl').innerHTML=`<div class="tip"><b>${b.textContent}</b>: ${g[0]} <span dir="ltr" lang="fr">(${g[1]})</span><br>مثال: ${GX[d.w].replace(/\d+(?: [+×÷=] \d+)+/g,m=>mx(m))}</div>`;return}
  if(b.id==='read'){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(plain(Q.txt));u.voice=voice;u.lang=voice.lang;u.rate=.8;speechSynthesis.speak(u)}catch(x){}return}
- if(b.id==='flou'){if(lock)return;lock=true;S.rep.push({sk:Q.sk,o:Q.o,l:Q.l,id:Q.id,step,txt:Q.sk==='hist'?ex(Q.a,Q.o,Q.b)+' : '+Q.ch.map(x=>plain(x.t)).join(' / '):plain(Q.txt)});S.i++;S.err=0;S.ce=0;S.dm=false;S.step=0;S.hers=[];save();keepS();return suite()}
+ if(b.id==='flou'){if(lock)return;lock=true;S.rep.push({ref:ref(Q,step),sk:Q.sk,o:Q.o,l:Q.l,id:Q.id,step,txt:Q.sk==='hist'?ex(Q.a,Q.o,Q.b)+' : '+Q.ch.map(x=>plain(x.t)).join(' / '):plain(Q.txt)});S.i++;S.err=0;S.ce=0;S.dm=false;S.step=0;S.hers=[];save();keepS();return suite()}
  if(lock)return;if(d.k!==undefined)return pick(b,d.k);
  if(d.dm){dn=dn>=3&&'div quo'.includes(kind())?Q.a/Q.b:dn+1;body();return}
  if(b.id==='dmOk'){S.dm=false;typed='';keepS();fb.innerHTML='';body();return}
@@ -322,9 +324,9 @@ function panel(){const I=items(),D=sess(),pc=L=>L.length?Math.round(L.filter(i=>
  $('ops').innerHTML=Object.keys(OP).map(o=>line(OP[o][1],I.filter(i=>i.o===o))).join('');
  const w={};D.forEach(r=>Object.entries(r.words||{}).forEach(([k,n])=>w[k]=(w[k]||0)+n));$('words').textContent=Object.entries(w).filter(([k])=>G[k]).sort((a,b)=>b[1]-a[1]).slice(0,12).map(([k,n])=>`${G[k][1]} (${n})`).join(' · ')||'Aucun pour le moment.';
  const tw=I.filter(i=>i.tw);$('twins').textContent=tw.length?`Une question du même genre est revenue ${tw.length} fois. Réussie du premier coup : ${tw.filter(i=>i.f).length} fois.`:'Une question du même genre revient plus tard dans la séance. Aucune pour le moment.';
- const er=I.filter(i=>!i.f).slice(-10).reverse();$('errs').innerHTML=er.map(i=>`<li><p dir="${i.sk==='hist'?'ltr':'rtl'}" lang="ar">${esc(i.txt)}</p><p>Essais faux : <bdi>${esc(i.bad)}</bdi></p><p>Attendu : <b>${esc(i.good)}</b></p></li>`).join('')||'<li>Aucune erreur enregistrée.</li>';
+ const er=I.filter(i=>!i.f).slice(-10).reverse();$('errs').innerHTML=er.map(i=>`<li><p dir="${i.sk==='hist'?'ltr':'rtl'}" lang="ar">${esc(i.txt)}</p><p>Essais faux : <bdi>${esc(i.bad)}</bdi></p><p>Attendu : <b>${esc(i.good)}</b>${i.ref?` · code <b>${esc(i.ref)}</b>`:''}</p></li>`).join('')||'<li>Aucune erreur enregistrée.</li>';
  const KS=window.KIDS||[];$('kids').innerHTML=KS.length>1?'<span>Changer le compte de cet appareil :</span>'+KS.map(x=>`<button class="quiet" data-kid="${x.k}" ${x.k===window.KID?'disabled aria-current="true" style="opacity:.6"':''}>${esc(x.fr)}</button>`).join(''):'';
- $('reps').innerHTML=D.flatMap(r=>r.rep||[]).slice(-10).reverse().map(x=>`<li><p dir="rtl" lang="ar">${esc(x.txt)}</p><p>${esc(SK[x.sk]||'')}</p></li>`).join('')||'<li>Aucune question signalée.</li>';$('cfgN').value=cfg.n;$('cfgL').value=cfg.lot;$('cfgM').value=cfg.min||5;const t=tickets();$('tick').textContent=`Parties gagnées à utiliser : ${t}. {{FR}} les utilise dans « Jeux ». Tu peux aussi en échanger une contre une autre récompense.`;$('use').disabled=!t}
+ $('reps').innerHTML=D.flatMap(r=>r.rep||[]).slice(-10).reverse().map(x=>`<li><p dir="rtl" lang="ar">${esc(x.txt)}</p><p>${esc(SK[x.sk]||'')}${x.ref?` · code <b>${esc(x.ref)}</b>`:''}</p></li>`).join('')||'<li>Aucune question signalée.</li>';$('cfgN').value=cfg.n;$('cfgL').value=cfg.lot;$('cfgM').value=cfg.min||5;const t=tickets();$('tick').textContent=`Parties gagnées à utiliser : ${t}. {{FR}} les utilise dans « Jeux ». Tu peux aussi en échanger une contre une autre récompense.`;$('use').disabled=!t}
 const lockd=s=>{if(s===403){$('pan').hidden=true;$('gate').hidden=false;$('gateMsg').textContent='Session parent expirée : retape le code.'}else $('sync').textContent='Non enregistré : vérifie la connexion.'};
 const setc=async()=>{const n={n:+$('cfgN').value,lot:+$('cfgL').value,min:+$('cfgM').value};let st=0;try{st=(await send('PUT','/api/cfg',n)).status}catch(e){}if(st===200){cfg=n;keep()}panel();if(st!==200)lockd(st)};$('cfgN').onchange=setc;$('cfgL').onchange=setc;$('cfgM').onchange=setc;
 $('use').onclick=async()=>{if(!tickets())return;$('use').disabled=true;const u={id:'u'+Date.now().toString(36)+R(100,999),k:'u',t:Date.now(),cost:cfg.lot};let st=0;try{st=(await send('PUT','/api/log/'+u.id,u)).status}catch(e){}if(st===200){log[u.id]=u;keep()}panel();if(st!==200)lockd(st)};
