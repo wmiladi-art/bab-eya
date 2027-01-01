@@ -233,6 +233,9 @@ const toDemo=()=>{S.dm=true;dn=0;keepS();fb.innerHTML='';body();stage.scrollInto
 function check(){const u=typed.split('=')[0].split('+');if(Q.o==='×'&&u.length>2&&u.every(x=>+x===+u[0])&&[Q.a,Q.b].includes(+u[0])&&u.length*u[0]===Q.a*Q.b){typed='';showEq();return tip('فكرة صحيحة! نفس العدد يعود عدّة مرّات. اكتبيها الآن بعمليّة أقصر.',1)}
  const m=typed.match(/^(\d+)([-+×÷])(\d+)=(\d+)$/);if(!m)return tip(`العمليّة غير كاملة. نكتب: عدد، ثمّ رمز، ثمّ عدد، ثمّ = ثمّ النتيجة. مثال: ${mx('3 + 2 = 5')}`,0);
  const x=+m[1],o=m[2],y=+m[3],res=+m[4],{a,b}=Q,r=calc(a,Q.o,b),dbl=Q.o==='×'&&b===2&&o==='+'&&x===a&&y===a,same=o===Q.o&&x===a&&y===b||dbl,rev=o===Q.o&&x===b&&y===a;
+ /* idée juste écrite à l'envers (9 + 9 = 18 pour la moitié de 18, 3 + 24 = 27 pour 27 − 3) : on guide, sans compter d'erreur */
+ const two9=[x,y].sort((c,d)=>c-d).join(),pr=[b,r].sort((c,d)=>c-d).join(),inv=res===a&&(Q.o==='-'&&o==='+'&&two9===pr||Q.o==='÷'&&(o==='×'&&two9===pr||b===2&&o==='+'&&x===r&&y===r));
+ if(inv){typed='';showEq();return tip(`فكرتك صحيحة: ${mx(m[1]+' '+(SG[o]||o)+' '+m[3]+' = '+m[4])}.<br>${Q.o==='÷'&&b===2?`إذن النصف هو ${mx(r)}. للوصول إلى النصف نقسم على ${mx(2)}.<br>`:''}الآن اكتبي عمليّة تبدأ بالعدد ${mx('<b>'+a+'</b>')} وتكون نتيجتها ${mx('<b>'+r+'</b>')}.`,1)}
  const good=same||rev&&'+×'.includes(o),w=m[1]+' '+(SG[o]||o)+' '+m[3]+' = '+m[4];
  if(good&&res===r){if(Q.sk==='op'){step=S.step=1;keepS();fb.innerHTML='';return body()}return finish(true)}
  if(good||rev){S.ce=(S.ce||0)+1;hers.push('calcul : '+w);S.hers=hers;keepS();typed='';showEq();return tip(good?(S.ce>2?`العمليّة صحيحة، ونتيجتها ${mx(r)}. اكتبيها كاملة.`:'العمليّة صحيحة، لكنّ النتيجة خاطئة.<br>'+how()):'الرمز صحيح، لكنّ ترتيب العددين معكوس. نبدأ بالعدد الكبير.',0)}
