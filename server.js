@@ -48,6 +48,7 @@ http.createServer(async(req,res)=>{try{
  if(!kid)return json(res,401,{error:'connexion'});
  if(path==='/api/leave'&&M==='POST')return json(res,200,{ok:true},{'Set-Cookie':cookie('parent',0)});
  if(path==='/api/child'&&M==='POST'){if(!parent)return json(res,403,{error:'parent'});const b=await body(req);if(!KIDS.some(x=>x.k===b.k))return json(res,400,{error:'valeur'});return json(res,200,{ok:true},{'Set-Cookie':kidCookie(b.k)})}
+ if(path==='/api/suivi'&&M==='GET'){if(!parent)return json(res,403,{error:'parent'});const {rows}=await pool.query("select kid,data from docs where kind in('s','u') order by updated_at desc limit 400");return json(res,200,{kids:KIDS.map(x=>({k:x.k,fr:x.fr,log:rows.filter(y=>y.kid===x.k).map(y=>y.data)}))})}
  /* une page gardée sur l'appareil pour une enfant ne doit jamais écrire chez l'autre */
  if(+(req.headers['x-kid']||1)!==who)return json(res,409,{error:'autre compte'});
  const X=who===1?'':'-'+who;
